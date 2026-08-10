@@ -1,7 +1,7 @@
 /**
  * Cartas de amistad (+ especiales) — diseño compartido PART_1 + PART_2.
  *
- * ─── AMISTAD (amistad01…20) ──────────────────────────────────────
+ * ─── AMISTAD (amistad01…31) ──────────────────────────────────────
  * Opción A — genérica:
  *   createFriend({ id: 'amistad11', name: 'Carlos', gender: 'male' })
  * Opción B — personalizada:
@@ -47,19 +47,16 @@ const SHARED_HUG = {
  * PARTE 1 — igual en todas las cartas (antes de lo personal).
  */
 const PART_1 = [
+  'Han sido cuatro años maravillosos en Monterrey, y me hace muy feliz saber que tú has formado parte de esta etapa.',
   {
     parts: [
+      { text: 'Me alegra mucho haberte conocido. Esta carta es una pequeña manera de ' },
       {
-        text: 'Han sido cuatro años maravillosos en Monterrey, y me hace muy feliz saber que tú has formado parte de esta etapa. Me alegra mucho haberte conocido y poder ',
-      },
-      {
-        text: 'guardar con cariño',
+        text: 'agradecerte',
         accent: true,
         accentTone: 'rose',
       },
-      {
-        text: ' los momentos que hemos compartido. Esta carta es una pequeña manera de agradecerte por haber sido parte de ella.',
-      },
+      { text: '.' },
     ],
   },
   'Quizá ya lo sepas, o quizá no. Mi visa para continuar en México venció y regresé a Costa Rica por un tiempo, mientras se abren nuevas puertas que me permitan volver a las bellas tierras regias.',
@@ -99,7 +96,8 @@ export function firstName(name) {
 export function personalGenericMale(name) {
   const n = firstName(name);
   return [
-    `${n}! Tal vez nuestra amistad se construyó entre pequeñas pláticas, saludos, risas y momentos sencillos, pero justamente esos pequeños detalles contigo son parte de los recuerdos que hoy atesoro tanto. Ojalá todavía nos queden muchas oportunidades para seguir coincidiendo y conocernos mucho más!`,
+    `${n}! Tal vez nuestra amistad se construyó entre pequeñas pláticas, saludos, risas y momentos sencillos, pero justamente esos pequeños detalles contigo son parte de los recuerdos que hoy atesoro tanto.`,
+    `Ojalá todavía nos queden muchas oportunidades para seguir coincidiendo y conocernos mucho más!`,
   ];
 }
 
@@ -156,6 +154,7 @@ const PART_2 = [
   {
     text: 'Muchas veces vivimos pensando en el futuro, planeando y organizándolo todo, pero realmente no tenemos certeza de lo que sucederá mañana.',
     inspire: true,
+    pageBreakBefore: true,
   },
   {
     text: 'Decirnos que más adelante encontraremos el momento perfecto para agradecerle a una amistad, dar un abrazo, compartir con alguien que queremos, hacer una llamada, reconciliarnos o dar el primer paso en un nuevo proyecto es, muchas veces, un engaño disfrazado de: «Pronto lo haré; ahorita no tengo tiempo».',
@@ -198,9 +197,13 @@ const PART_2 = [
         italic: true,
       },
       {
-        text: '. Nunca fue por falta de cariño ni porque no valorara nuestra amistad. A veces me encerraba demasiado en mis cosas y dejaba pasar oportunidades para compartir más con las personas que apreciaba.',
+        text: '. Nunca fue por falta de cariño ni porque no valorara nuestra amistad.',
       },
     ],
+  },
+  {
+    text: 'A veces me encerraba demasiado en mis cosas y dejaba pasar oportunidades para compartir más con las personas que apreciaba.',
+    pageBreakBefore: true,
   },
   {
     text: 'Gracias por recibirme con cariño cada vez que coincidimos.',
@@ -228,19 +231,16 @@ const PART_2 = [
  * Usar con createFriend({ plural: true }) p. ej. Rocha y Ashly.
  */
 const PART_1_PLURAL = [
+  'Han sido cuatro años maravillosos en Monterrey, y me hace muy feliz saber que ustedes han formado parte de esta etapa.',
   {
     parts: [
+      { text: 'Me alegra mucho haberlos conocido. Esta carta es una pequeña manera de ' },
       {
-        text: 'Han sido cuatro años maravillosos en Monterrey, y me hace muy feliz saber que ustedes han formado parte de esta etapa. Me alegra mucho haberlos conocido y poder ',
-      },
-      {
-        text: 'guardar con cariño',
+        text: 'agradecerles',
         accent: true,
         accentTone: 'rose',
       },
-      {
-        text: ' los momentos que hemos compartido. Esta carta es una pequeña manera de agradecerles por haber sido parte de ella.',
-      },
+      { text: '.' },
     ],
   },
   'Quizá ya lo sepan, o quizá no. Mi visa para continuar en México venció y regresé a Costa Rica por un tiempo, mientras se abren nuevas puertas que me permitan volver a las bellas tierras regias.',
@@ -288,6 +288,7 @@ const PART_2_PLURAL = [
   {
     text: 'Muchas veces vivimos pensando en el futuro, planeando y organizándolo todo, pero realmente no tenemos certeza de lo que sucederá mañana.',
     inspire: true,
+    pageBreakBefore: true,
   },
   {
     text: 'Decirnos que más adelante encontraremos el momento perfecto para agradecerle a una amistad, dar un abrazo, compartir con alguien que queremos, hacer una llamada, reconciliarnos o dar el primer paso en un nuevo proyecto es, muchas veces, un engaño disfrazado de: «Pronto lo haré; ahorita no tengo tiempo».',
@@ -330,9 +331,13 @@ const PART_2_PLURAL = [
         italic: true,
       },
       {
-        text: '. Nunca fue por falta de cariño ni porque no valorara nuestra amistad. A veces me encerraba demasiado en mis cosas y dejaba pasar oportunidades para compartir más con las personas que apreciaba.',
+        text: '. Nunca fue por falta de cariño ni porque no valorara nuestra amistad.',
       },
     ],
+  },
+  {
+    text: 'A veces me encerraba demasiado en mis cosas y dejaba pasar oportunidades para compartir más con las personas que apreciaba.',
+    pageBreakBefore: true,
   },
   {
     text: 'Gracias por recibirme con cariño cada vez que coincidimos.',
@@ -453,16 +458,20 @@ function paragraphText(paragraph) {
 
 /**
  * Empaqueta la carta completa (parte 1 + personal + parte 2)
- * en pantallas seguidas y llenas (~6 páginas en amistad general).
+ * en pantallas seguidas y llenas (reparte párrafos; no cambia tipografía).
  */
-const SCREEN_CHAR_BUDGET = 600;
-const FIRST_SCREEN_CHAR_BUDGET = 750; // 1.ª pantalla lleva saludo
-const LAST_SCREEN_CHAR_BUDGET = 280; // última deja espacio a firma
-const MIN_SCREEN_FILL = 500; // evita pantallas a medias (p. ej. personal largo)
-const SOFT_SCREEN_BUDGET = SCREEN_CHAR_BUDGET + 100; // margen al reequilibrar (personales largos)
+const SCREEN_CHAR_BUDGET = 820;
+const FIRST_SCREEN_CHAR_BUDGET = 700; // apertura sola (personal empieza en pág. 2)
+const LAST_SCREEN_CHAR_BUDGET = 460; // última deja espacio a firma
+const MIN_SCREEN_FILL = 650; // evita pantallas a medias (p. ej. personal largo)
+const SOFT_SCREEN_BUDGET = SCREEN_CHAR_BUDGET + 140; // margen al reequilibrar (personales largos)
 
 function pageCharCount(page) {
   return page.paragraphs.reduce((n, p) => n + paragraphText(p).length, 0);
+}
+
+function hasPageBreakBefore(paragraph) {
+  return typeof paragraph === 'object' && paragraph?.pageBreakBefore;
 }
 
 function packLetterScreens(paragraphs) {
@@ -483,6 +492,9 @@ function packLetterScreens(paragraphs) {
   };
 
   for (const paragraph of paragraphs) {
+    if (hasPageBreakBefore(paragraph) && current.length > 0) {
+      flush();
+    }
     const budget = isFirst ? FIRST_SCREEN_CHAR_BUDGET : SCREEN_CHAR_BUDGET;
     const len = paragraphText(paragraph).length;
     if (current.length > 0 && used + len > budget) {
@@ -495,11 +507,13 @@ function packLetterScreens(paragraphs) {
   flush();
 
   // Reequilibra pantallas cortas jalando párrafos de la siguiente
+  // (no cruza cortes marcados con pageBreakBefore)
   for (let i = 0; i < pages.length - 1; i += 1) {
     let filled = pageCharCount(pages[i]);
     while (filled < MIN_SCREEN_FILL && pages[i + 1]?.paragraphs.length) {
       const softBudget = i === 0 ? FIRST_SCREEN_CHAR_BUDGET : SOFT_SCREEN_BUDGET;
       const nextPar = pages[i + 1].paragraphs[0];
+      if (hasPageBreakBefore(nextPar)) break;
       const len = paragraphText(nextPar).length;
       if (filled + len > softBudget) break;
       // No vaciar el cierre con firma
@@ -521,8 +535,9 @@ function packLetterScreens(paragraphs) {
       pageCharCount(pages[i]) > softBudget &&
       pages[i].paragraphs.length > 2
     ) {
-      const moved = pages[i].paragraphs.pop();
-      pages[i + 1].paragraphs.unshift(moved);
+      // No romper un corte forzado (p. ej. pág. 3 empieza en «Muchas veces…»)
+      if (hasPageBreakBefore(pages[i + 1].paragraphs[0])) break;
+      pages[i + 1].paragraphs.unshift(pages[i].paragraphs.pop());
     }
   }
 
@@ -556,6 +571,20 @@ function packLetterScreens(paragraphs) {
     }
   }
 
+  // Evita cierre casi vacío: jalá párrafos de la penúltima hasta llenar la firma
+  if (pages.length >= 2) {
+    const prev = pages[pages.length - 2];
+    last = pages[pages.length - 1];
+    while (
+      pageCharCount(last) < 280 &&
+      prev.paragraphs.length > 2 &&
+      pageCharCount(prev) - paragraphText(prev.paragraphs[prev.paragraphs.length - 1]).length >=
+        MIN_SCREEN_FILL * 0.75
+    ) {
+      last.paragraphs.unshift(prev.paragraphs.pop());
+    }
+  }
+
   // Renumerar ids tras reequilibrar
   pages.forEach((page, index) => {
     page.id = `page-${index + 1}`;
@@ -575,6 +604,13 @@ function cloneParagraph(paragraph) {
   return { ...paragraph };
 }
 
+function withPageBreakBefore(paragraph) {
+  if (typeof paragraph === 'string') {
+    return { text: paragraph, pageBreakBefore: true };
+  }
+  return { ...cloneParagraph(paragraph), pageBreakBefore: true };
+}
+
 /** Carta = parte 1 + personal + parte 2 (mismo diseño base). */
 function buildLetterPages(
   personal,
@@ -590,9 +626,12 @@ function buildLetterPages(
   } else if (specialVariant === 'deep') {
     part1 = PART_1_DEEP;
   }
+  const personalBlocks = personal.map((paragraph, index) =>
+    index === 0 ? withPageBreakBefore(paragraph) : cloneParagraph(paragraph),
+  );
   return packLetterScreens([
     ...part1.map(cloneParagraph),
-    ...personal.map(cloneParagraph),
+    ...personalBlocks,
     ...part2.map(cloneParagraph),
   ]);
 }
@@ -695,7 +734,7 @@ export const letters = {
     name: 'Daniela Gómez',
     envelopeName: 'Daniela Gómez',
     greeting: 'Querida Daniela,',
-    personal: PERSONAL_TODO,
+    gender: 'female',
   }),
   amistad02: createFriend({
     id: 'amistad02',
@@ -748,9 +787,6 @@ export const letters = {
       'Admiro mucho tu creatividad y el esfuerzo que pones para hacer realidad tus sueños. Siempre disfruto compartir contigo, ya sea en un parque, en un depa jugando Lego, en una reta de básquet, en el estadio viendo ganar a las Chivas o en una carrera nocturna a NS.',
     ],
   }),
-  // Slots libres — cuando necesites genérica:
-  // createFriend({ id: 'amistad07', name: 'Nombre', gender: 'male' })
-  // createFriend({ id: 'amistad07', name: 'Nombre', gender: 'female' })
   amistad07: createFriend({
     id: 'amistad07',
     name: 'Aaron',
@@ -774,21 +810,22 @@ export const letters = {
     name: 'Guadalupe Santiago',
     envelopeName: 'Guadalupe Santiago',
     greeting: 'Querida Guadalupe,',
-    personal: PERSONAL_TODO,
+    gender: 'female',
   }),
   amistad10: createFriend({
     id: 'amistad10',
     name: 'Beatriz',
     envelopeName: 'Beatriz',
     greeting: 'Querida Beatriz,',
-    personal: PERSONAL_TODO,
+    gender: 'female',
   }),
 
-  // ── 10 slots adicionales de amistad (pendientes) ──
+  // ── Amistad general (plantilla compartida + nombre) ──
   amistad11: createFriend({
     id: 'amistad11',
-    name: 'Sofía',
-    envelopeName: 'Sofía',
+    name: 'Angelita',
+    envelopeName: 'Angelita',
+    greeting: 'Querida Angelita,',
     gender: 'female',
   }),
   amistad12: createFriend({
@@ -800,43 +837,136 @@ export const letters = {
   }),
   amistad13: createFriend({
     id: 'amistad13',
-    name: 'Amistad 13',
-    personal: PERSONAL_TODO,
+    name: 'Ed',
+    envelopeName: 'Ed',
+    greeting: 'Querido Ed,',
+    gender: 'male',
   }),
   amistad14: createFriend({
     id: 'amistad14',
-    name: 'Amistad 14',
-    personal: PERSONAL_TODO,
+    name: 'Ferxxis',
+    envelopeName: 'Ferxxis',
+    greeting: 'Querida Ferxxis,',
+    gender: 'female',
   }),
   amistad15: createFriend({
     id: 'amistad15',
-    name: 'Amistad 15',
-    personal: PERSONAL_TODO,
+    name: 'Sebas',
+    envelopeName: 'Sebas',
+    greeting: 'Querido Sebas,',
+    gender: 'male',
   }),
   amistad16: createFriend({
     id: 'amistad16',
-    name: 'Amistad 16',
-    personal: PERSONAL_TODO,
+    name: 'Siba',
+    envelopeName: 'Siba',
+    greeting: 'Querido Siba,',
+    gender: 'male',
   }),
   amistad17: createFriend({
     id: 'amistad17',
-    name: 'Amistad 17',
-    personal: PERSONAL_TODO,
+    name: 'Andy',
+    envelopeName: 'Andy',
+    greeting: 'Querido Andy,',
+    gender: 'male',
   }),
   amistad18: createFriend({
     id: 'amistad18',
-    name: 'Amistad 18',
-    personal: PERSONAL_TODO,
+    name: 'Pao',
+    envelopeName: 'Pao',
+    greeting: 'Querida Pao,',
+    gender: 'female',
   }),
   amistad19: createFriend({
     id: 'amistad19',
-    name: 'Amistad 19',
-    personal: PERSONAL_TODO,
+    name: 'Ameyayo',
+    envelopeName: 'Ameyayo',
+    greeting: 'Querido Ameyayo,',
+    gender: 'male',
   }),
   amistad20: createFriend({
     id: 'amistad20',
-    name: 'Amistad 20',
-    personal: PERSONAL_TODO,
+    name: 'Abraham',
+    envelopeName: 'Abraham',
+    greeting: 'Querido Abraham,',
+    gender: 'male',
+  }),
+  amistad21: createFriend({
+    id: 'amistad21',
+    name: 'Adrián',
+    envelopeName: 'Adrián',
+    greeting: 'Querido Adrián,',
+    gender: 'male',
+  }),
+  amistad22: createFriend({
+    id: 'amistad22',
+    name: 'Dani Acosta',
+    envelopeName: 'Dani Acosta',
+    greeting: 'Querido Dani,',
+    gender: 'male',
+  }),
+  amistad23: createFriend({
+    id: 'amistad23',
+    name: 'Fer Cabral',
+    envelopeName: 'Fer Cabral',
+    greeting: 'Querida Fer,',
+    gender: 'female',
+  }),
+  amistad24: createFriend({
+    id: 'amistad24',
+    name: 'Alondra',
+    envelopeName: 'Alondra',
+    greeting: 'Querida Alondra,',
+    gender: 'female',
+  }),
+  amistad25: createFriend({
+    id: 'amistad25',
+    name: 'Vale Diru',
+    envelopeName: 'Vale Diru',
+    greeting: 'Querida Vale,',
+    gender: 'female',
+  }),
+  amistad26: createFriend({
+    id: 'amistad26',
+    name: 'Lucio',
+    envelopeName: 'Lucio',
+    greeting: 'Querido Lucio,',
+    gender: 'male',
+  }),
+  amistad27: createFriend({
+    id: 'amistad27',
+    name: 'Vale',
+    envelopeName: 'Vale',
+    greeting: 'Querida Vale,',
+    gender: 'female',
+  }),
+  amistad28: createFriend({
+    id: 'amistad28',
+    name: 'Alex',
+    envelopeName: 'Alex',
+    greeting: 'Querido Alex,',
+    gender: 'male',
+  }),
+  amistad29: createFriend({
+    id: 'amistad29',
+    name: 'Gersinho',
+    envelopeName: 'Gersinho',
+    greeting: 'Querido Gersinho,',
+    gender: 'male',
+  }),
+  amistad30: createFriend({
+    id: 'amistad30',
+    name: 'Coco',
+    envelopeName: 'Coco',
+    greeting: 'Querido Coco,',
+    gender: 'male',
+  }),
+  amistad31: createFriend({
+    id: 'amistad31',
+    name: 'Jose Angel',
+    envelopeName: 'Jose Angel',
+    greeting: 'Querido Jose Angel,',
+    gender: 'male',
   }),
 
   // ── Experiencias especiales (más variación de marco + personal largo) ──
