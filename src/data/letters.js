@@ -50,19 +50,19 @@ const PART_1 = [
   {
     parts: [
       {
-        text: 'Han sido cuatro años maravillosos en Monterrey, y me hace muy feliz saber que tú has formado parte de la etapa más bonita de mi vida. Tienes un ',
+        text: 'Han sido cuatro años maravillosos en Monterrey, y me hace muy feliz saber que tú has formado parte de esta etapa. Me alegra mucho haberte conocido y poder ',
       },
       {
-        text: 'lugar muy especial en mi corazón',
+        text: 'guardar con cariño',
         accent: true,
         accentTone: 'rose',
       },
       {
-        text: ', y esta carta es una pequeña manera de expresártelo.',
+        text: ' los momentos que hemos compartido. Esta carta es una pequeña manera de agradecerte por haber sido parte de ella.',
       },
     ],
   },
-  'Quizá ya lo sepas, o quizá no. Mi visa para continuar en México venció y, aún sin trabajo, regresé a Costa Rica por un tiempo, mientras se abren nuevas puertas que me permitan volver a las bellas tierras regias.',
+  'Quizá ya lo sepas, o quizá no. Mi visa para continuar en México venció y regresé a Costa Rica por un tiempo, mientras se abren nuevas puertas que me permitan volver a las bellas tierras regias.',
   {
     parts: [
       {
@@ -93,27 +93,22 @@ export function firstName(name) {
 }
 
 /**
- * Parte personal genérica — amigo (singular).
+ * Parte personal genérica (amistad general) — amigo / amiga.
  * El nombre aparece al inicio del texto.
  */
 export function personalGenericMale(name) {
   const n = firstName(name);
   return [
-    `¡${n}! Siempre he valorado mucho tu amistad. Agradezco tu compañía, tus conversaciones y la forma tan genuina en que has estado presente en esta etapa de mi vida.`,
-    `Admiro tu corazón, tu carácter y todo lo que aportas a quienes te rodean. Gracias por ser un gran amigo. Deseo que Dios siga guiando tus pasos y que podamos seguir compartiendo muchos momentos más.`,
+    `${n}! Tal vez nuestra amistad se construyó entre pequeñas pláticas, saludos, risas y momentos sencillos, pero justamente esos pequeños detalles contigo son parte de los recuerdos que hoy atesoro tanto. Ojalá todavía nos queden muchas oportunidades para seguir coincidiendo y conocernos mucho más!`,
   ];
 }
 
 /**
- * Parte personal genérica — amiga (singular).
- * El nombre aparece al inicio del texto.
+ * Parte personal genérica (amistad general) — amiga.
+ * Mismo texto que male (neutro); se conserva la API por gender.
  */
 export function personalGenericFemale(name) {
-  const n = firstName(name);
-  return [
-    `¡${n}! Siempre he valorado mucho tu amistad. Agradezco tu compañía, tus conversaciones y la forma tan genuina en que has estado presente en esta etapa de mi vida.`,
-    `Admiro tu corazón, tu carácter y todo lo que aportas a quienes te rodean. Gracias por ser una gran amiga. Deseo que Dios siga guiando tus pasos y que podamos seguir compartiendo muchos momentos más.`,
-  ];
+  return personalGenericMale(name);
 }
 
 /** Plantilla vacía (corchetes) — preferir gender o personal propio. */
@@ -145,19 +140,19 @@ const PART_2 = [
         accentTone: 'amber',
       },
       {
-        text: ' cada risa juntos, cada conversación, cada abrazo, cada chiste y consejo. Gracias por ser siempre una increíble persona, llena de luz, bondad y positivismo. Me has llenado de motivación en muchos momentos, y estoy muy feliz por haber tenido el privilegio de compartir momentos cercanos contigo.',
+        text: ' cada conversación, cada risa y cada momento que pudimos compartir. Gracias por ser siempre una increíble persona, llena de luz, bondad y positivismo. Aunque quizá no lo creas, he aprendido mucho de ti al ver cómo Dios te usa y trabaja en tu vida.',
       },
     ],
   },
   {
     parts: [
       {
-        text: 'Doy gracias a Dios por tu amistad!',
+        text: 'Doy gracias a Dios por tu vida!',
         bold: true,
       },
     ],
   },
-  'Si algo he aprendido en los últimos días es lo siguiente:',
+  'Quiero compartirte algo que he aprendido en los últimos días:',
   {
     text: 'Muchas veces vivimos pensando en el futuro, planeando y organizándolo todo, pero realmente no tenemos certeza de lo que sucederá mañana.',
     inspire: true,
@@ -167,7 +162,7 @@ const PART_2 = [
     inspire: true,
   },
   {
-    text: 'Yo caí en ese error. Pensé que todavía tendría tiempo para agradecerte en persona, crear un nuevo recuerdo contigo y decirte lo especial que eres para mí.',
+    text: 'Yo caí en ese error. Pensé que todavía tendría tiempo para agradecerte en persona, crear un nuevo recuerdo contigo y cultivar nuestra amistad.',
     inspire: true,
   },
   {
@@ -182,7 +177,7 @@ const PART_2 = [
     text: 'Vive el hoy.\nHazlo hoy.\nDisfruta el hoy.',
     punchline: true,
   },
-  'Así que te pido una disculpa por a veces no haber sabido aprovechar al máximo nuestra amistad.',
+  'Así que te pido una disculpa por a veces no haber sabido cuidar más nuestra amistad.',
   {
     parts: [
       { text: 'Perdón ' },
@@ -197,21 +192,20 @@ const PART_2 = [
   },
   {
     parts: [
-      { text: 'Perdón ' },
+      { text: 'Perdón también ' },
       {
-        text: 'por las veces en las que desaparecí, tardé en responder o pude parecer distante',
+        text: 'si alguna vez pude parecer distante, tardé en responder o simplemente no supe acercarme más',
         italic: true,
       },
       {
-        text: '. Nunca fue por falta de cariño ni porque no valorara nuestra amistad. A veces me encierro demasiado en mis cosas y no siempre sé demostrar correctamente lo importante que eres para mí.',
+        text: '. Nunca fue por falta de cariño ni porque no valorara nuestra amistad. A veces me encerraba demasiado en mis cosas y dejaba pasar oportunidades para compartir más con las personas que apreciaba.',
       },
     ],
   },
   {
-    text: 'Gracias por tu paciencia, por tu comprensión y por haber seguido estando ahí.',
+    text: 'Gracias por recibirme con cariño cada vez que coincidimos.',
     punchline: true,
   },
-  'Doy gracias por tu vida, por nuestra amistad y por todo lo que dejaste en mí durante esta etapa.',
   {
     parts: [
       { text: 'Finalmente, sigue disfrutando la vida al millón y ' },
@@ -237,19 +231,19 @@ const PART_1_PLURAL = [
   {
     parts: [
       {
-        text: 'Han sido cuatro años maravillosos en Monterrey, y me hace muy feliz saber que ustedes han formado parte de la etapa más bonita de mi vida. Tienen un ',
+        text: 'Han sido cuatro años maravillosos en Monterrey, y me hace muy feliz saber que ustedes han formado parte de esta etapa. Me alegra mucho haberlos conocido y poder ',
       },
       {
-        text: 'lugar muy especial en mi corazón',
+        text: 'guardar con cariño',
         accent: true,
         accentTone: 'rose',
       },
       {
-        text: ', y esta carta es una pequeña manera de expresárselo.',
+        text: ' los momentos que hemos compartido. Esta carta es una pequeña manera de agradecerles por haber sido parte de ella.',
       },
     ],
   },
-  'Quizá ya lo sepan, o quizá no. Mi visa para continuar en México venció y, aún sin trabajo, regresé a Costa Rica por un tiempo, mientras se abren nuevas puertas que me permitan volver a las bellas tierras regias.',
+  'Quizá ya lo sepan, o quizá no. Mi visa para continuar en México venció y regresé a Costa Rica por un tiempo, mientras se abren nuevas puertas que me permitan volver a las bellas tierras regias.',
   {
     parts: [
       {
@@ -278,19 +272,19 @@ const PART_2_PLURAL = [
         accentTone: 'amber',
       },
       {
-        text: ' cada risa juntos, cada conversación, cada abrazo, cada chiste y consejo. Gracias por ser siempre increíbles personas, llenas de luz, bondad y positividad. Me han llenado de motivación en muchos momentos, y estoy muy feliz por haber tenido el privilegio de compartir momentos cercanos con ustedes.',
+        text: ' cada conversación, cada risa y cada momento que pudimos compartir. Gracias por ser siempre increíbles personas, llenas de luz, bondad y positivismo. Aunque quizá no lo crean, he aprendido mucho de ustedes al ver cómo Dios los usa y trabaja en sus vidas.',
       },
     ],
   },
   {
     parts: [
       {
-        text: '¡Doy gracias a Dios por su amistad!',
+        text: '¡Doy gracias a Dios por sus vidas!',
         bold: true,
       },
     ],
   },
-  'Si algo he aprendido en los últimos días es lo siguiente:',
+  'Quiero compartirles algo que he aprendido en los últimos días:',
   {
     text: 'Muchas veces vivimos pensando en el futuro, planeando y organizándolo todo, pero realmente no tenemos certeza de lo que sucederá mañana.',
     inspire: true,
@@ -300,7 +294,7 @@ const PART_2_PLURAL = [
     inspire: true,
   },
   {
-    text: 'Yo caí en ese error. Pensé que todavía tendría tiempo para agradecerles en persona, crear un nuevo recuerdo con ustedes y decirles lo especiales que son para mí.',
+    text: 'Yo caí en ese error. Pensé que todavía tendría tiempo para agradecerles en persona, crear un nuevo recuerdo con ustedes y cultivar nuestra amistad.',
     inspire: true,
   },
   {
@@ -315,7 +309,7 @@ const PART_2_PLURAL = [
     text: 'Vivan el hoy.\nHáganlo hoy.\nDisfruten el hoy.',
     punchline: true,
   },
-  'Así que les pido una disculpa por a veces no haber sabido aprovechar al máximo nuestra amistad.',
+  'Así que les pido una disculpa por a veces no haber sabido cuidar más nuestra amistad.',
   {
     parts: [
       { text: 'Perdón ' },
@@ -330,21 +324,20 @@ const PART_2_PLURAL = [
   },
   {
     parts: [
-      { text: 'Perdón ' },
+      { text: 'Perdón también ' },
       {
-        text: 'por las veces en las que desaparecí, tardé en responder o pude parecer distante',
+        text: 'si alguna vez pude parecer distante, tardé en responder o simplemente no supe acercarme más',
         italic: true,
       },
       {
-        text: '. Nunca fue por falta de cariño ni porque no valorara nuestra amistad. A veces me encierro demasiado en mis cosas y no siempre sé demostrar correctamente lo importantes que son para mí.',
+        text: '. Nunca fue por falta de cariño ni porque no valorara nuestra amistad. A veces me encerraba demasiado en mis cosas y dejaba pasar oportunidades para compartir más con las personas que apreciaba.',
       },
     ],
   },
   {
-    text: 'Gracias por su paciencia, por su comprensión y por haber seguido estando ahí.',
+    text: 'Gracias por recibirme con cariño cada vez que coincidimos.',
     punchline: true,
   },
-  'Doy gracias por sus vidas, por nuestra amistad y por todo lo que dejaron en mí durante esta etapa.',
   {
     parts: [
       { text: 'Finalmente, sigan disfrutando la vida al millón y ' },
@@ -381,7 +374,7 @@ const PART_1_DEEP = [
       },
     ],
   },
-  'Quizá ya lo sepas, o quizá no. Mi visa para continuar en México venció y, aún sin trabajo, regresé a Costa Rica por un tiempo, mientras se abren nuevas puertas que me permitan volver a las bellas tierras regias.',
+  'Quizá ya lo sepas, o quizá no. Mi visa para continuar en México venció y regresé a Costa Rica por un tiempo, mientras se abren nuevas puertas que me permitan volver a las bellas tierras regias.',
   {
     parts: [
       {
@@ -420,7 +413,7 @@ const PART_1_MENTOR = [
       },
     ],
   },
-  'Quizá ya lo sepas, o quizá no. Mi visa para continuar en México venció y, aún sin trabajo, regresé a Costa Rica por un tiempo, mientras se abren nuevas puertas que me permitan volver a las bellas tierras regias.',
+  'Quizá ya lo sepas, o quizá no. Mi visa para continuar en México venció y regresé a Costa Rica por un tiempo, mientras se abren nuevas puertas que me permitan volver a las bellas tierras regias.',
   {
     parts: [
       {
@@ -460,12 +453,12 @@ function paragraphText(paragraph) {
 
 /**
  * Empaqueta la carta completa (parte 1 + personal + parte 2)
- * en pantallas seguidas y llenas.
+ * en pantallas seguidas y llenas (~6 páginas en amistad general).
  */
-const SCREEN_CHAR_BUDGET = 780;
-const FIRST_SCREEN_CHAR_BUDGET = 720; // 1.ª pantalla lleva saludo
-const LAST_SCREEN_CHAR_BUDGET = 480; // última deja espacio a firma
-const MIN_SCREEN_FILL = 600; // evita pantallas a medias (p. ej. personal largo)
+const SCREEN_CHAR_BUDGET = 600;
+const FIRST_SCREEN_CHAR_BUDGET = 750; // 1.ª pantalla lleva saludo
+const LAST_SCREEN_CHAR_BUDGET = 280; // última deja espacio a firma
+const MIN_SCREEN_FILL = 500; // evita pantallas a medias (p. ej. personal largo)
 const SOFT_SCREEN_BUDGET = SCREEN_CHAR_BUDGET + 100; // margen al reequilibrar (personales largos)
 
 function pageCharCount(page) {
@@ -794,13 +787,16 @@ export const letters = {
   // ── 10 slots adicionales de amistad (pendientes) ──
   amistad11: createFriend({
     id: 'amistad11',
-    name: 'Amistad 11',
-    personal: PERSONAL_TODO,
+    name: 'Sofía',
+    envelopeName: 'Sofía',
+    gender: 'female',
   }),
   amistad12: createFriend({
     id: 'amistad12',
-    name: 'Amistad 12',
-    personal: PERSONAL_TODO,
+    name: 'Dianita',
+    envelopeName: 'Dianita',
+    greeting: 'Querida Dianita,',
+    gender: 'female',
   }),
   amistad13: createFriend({
     id: 'amistad13',

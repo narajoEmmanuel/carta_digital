@@ -11,8 +11,10 @@ const STEPS = {
 const LETTER_OUT_IMAGE = asset('assets/envelope/sobre_carta_saliendo.webp');
 const ENVELOPE_BACKGROUND = asset('assets/envelope/fondo_sobre_monterrey.webp');
 
-export default function EnvelopeExperience({ letter, onOpenHug }) {
-  const [step, setStep] = useState(STEPS.LETTER_OUT);
+export default function EnvelopeExperience({ letter, onOpenHug, startReading = false }) {
+  const [step, setStep] = useState(
+    startReading ? STEPS.READING : STEPS.LETTER_OUT,
+  );
   const openingImage = letter.envelope?.letterImage || LETTER_OUT_IMAGE;
   const envelopeName = letter.envelopeName || letter.name;
   const isReading = step === STEPS.READING;

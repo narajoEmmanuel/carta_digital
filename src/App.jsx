@@ -15,18 +15,29 @@ import LetterUnavailable from './components/LetterUnavailable';
  * Preview: ?preview=iphone[&debugLayout=true]
  */
 export default function App() {
-  const [view, setView] = useState('home');
+  const { letter, recipientId, previewIphone, debugLayout, initialView, startReading } =
+    useMemo(() => {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('para');
+      const vista = (params.get('vista') || '').toLowerCase();
+      const flags = getPreviewFlags(window.location.search);
+      return {
+        recipientId: id,
+        letter: getLetterByRecipient(id),
+        initialView:
+          vista === 'carta' || vista === 'sobre' || vista === 'envelope'
+            ? 'envelope'
+            : vista === 'postal' || vista === 'postcard'
+              ? 'postcard'
+              : vista === 'abrazo' || vista === 'hug'
+                ? 'hug'
+                : 'home',
+        startReading: vista === 'carta' || params.get('leer') === '1',
+        ...flags,
+      };
+    }, []);
 
-  const { letter, recipientId, previewIphone, debugLayout } = useMemo(() => {
-    const params = new URLSearchParams(window.location.search);
-    const id = params.get('para');
-    const flags = getPreviewFlags(window.location.search);
-    return {
-      recipientId: id,
-      letter: getLetterByRecipient(id),
-      ...flags,
-    };
-  }, []);
+  const [view, setView] = useState(initialView);
 
   const goHome = () => setView('home');
 
@@ -54,6 +65,7 @@ export default function App() {
     screen = (
       <EnvelopeExperience
         letter={letter}
+        startReading={startReading}
         onOpenHug={() => setView('hug')}
       />
     );
