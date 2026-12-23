@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { letters, isUnlocked as isDateUnlocked } from './letters.js';
-import { details, seals, TOUCH_DURATION } from './scene.js';
+import { details, TOUCH_DURATION } from './scene.js';
 import './styles.css';
 
 const COVER = import.meta.env.BASE_URL + 'assets/carta_principal_v2.png';
@@ -60,7 +60,6 @@ function App() {
   }
 
   function renderZone(item, isLetter = false) {
-    const seal = isLetter ? seals[item.id] : null;
     return (
       <div key={item.id} className="hit-zone"
         style={{ clipPath: 'polygon(' + item.polygon + ')' }}>
@@ -75,14 +74,6 @@ function App() {
         {tapped?.id === item.id && (
           <img key={tapped.sequence} aria-hidden="true" alt="" className="touch-vibration"
             src={COVER} width="852" height="1846" draggable="false" />
-        )}
-        {seal && (
-          <span className="seal-cue" aria-hidden="true" style={{
-            '--seal-x': seal.x + '%',
-            '--seal-y': seal.y + '%',
-            '--seal-width': seal.width + '%',
-            '--seal-delay': seal.delay + 's'
-          }} />
         )}
       </div>
     );

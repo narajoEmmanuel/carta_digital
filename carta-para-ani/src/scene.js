@@ -11,10 +11,4 @@ export const details = Object.freeze([
   { id: 'beads', title: 'Pulseras de cuentas', polygon: '87% 0%, 100% 0%, 100% 20.3%, 90% 19.6%, 79% 17.5%, 75.5% 13%, 75.5% 8.6%, 79.2% 4.0%' },
 ]);
 
-export const seals = Object.freeze({
-  'ano-nuevo': { x: 47.9, y: 35.9, width: 13.0, delay: 0 },
-  navidad: { x: 49.4, y: 48.9, width: 13.8, delay: 0.45 },
-  cumpleanos: { x: 52.9, y: 63.9, width: 14.4, delay: 0.9 },
-});
-
 export const TOUCH_DURATION = 180;

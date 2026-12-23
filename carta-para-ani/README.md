@@ -22,3 +22,9 @@ npm run build
 ```
 
 Despliegue Vercel: proyecto `carta-para-ani`, directorio raíz `carta-para-ani`. La carta digital existente conserva su proyecto y archivos originales.
+
+## Estado de aprobación de la pantalla principal
+- Portada: aprobada, sin cambios.
+- Vibración visual al tocar objetos y sobres: aprobada; vibración física cuando el navegador la admite.
+- Señal para indicar que los sobres son interactivos: pendiente de elección y aprobación. No mostrar halos ni implementar otra señal sin aprobación.
+- Símbolos y contenido de interiores: pendientes.

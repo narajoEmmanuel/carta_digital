@@ -100,34 +100,8 @@ body { overscroll-behavior: none; }
   88% { transform: translateX(-0.5px); }
 }
 
-/* A small, quiet ring follows the existing illustrated paper seal. */
-.seal-cue {
-  pointer-events: none;
-  position: absolute;
-  left: var(--seal-x);
-  top: var(--seal-y);
-  width: var(--seal-width);
-  aspect-ratio: 1;
-  border: 1.35px solid rgba(255, 250, 235, 0.92);
-  border-radius: 50%;
-  box-shadow: 0 0 7px rgba(255, 246, 217, 0.28);
-  transform: translate(-50%, -50%) scale(1.02);
-  opacity: 0;
-  animation: seal-invitation 4.5s var(--seal-delay) ease-out infinite;
-}
-@keyframes seal-invitation {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(1.02); }
-  9% { opacity: .72; }
-  27% { opacity: 0; transform: translate(-50%, -50%) scale(1.24); }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.24); }
-}
 .envelope { touch-action: manipulation; }
 
 @media (prefers-reduced-motion: reduce) {
   .touch-vibration { animation: none; }
-  .seal-cue {
-    animation: none;
-    opacity: .55;
-    transform: translate(-50%, -50%) scale(1.08);
-  }
 }
