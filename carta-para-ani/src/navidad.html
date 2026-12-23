@@ -35,6 +35,14 @@ button{font:inherit;border:0;background:transparent;padding:0;color:inherit;curs
   82%{transform:translateX(-.12%) rotate(-.25deg)}
  }
 }
+/* All six views share the full-height cover photograph. Only the inside
+   of the stationery changes, keeping the deckled edge and envelope intact. */
+.paper-frame::after{
+ content:"";position:absolute;inset:0;
+ background:var(--sheet,none) center/100% 75% no-repeat;
+ clip-path:polygon(6.1% 23.7%,90.6% 19.65%,97.2% 81.25%,13.5% 84.6%);
+ pointer-events:none
+}
 </style>
 <main><div id="base"></div><div id="zones"></div><button id="back" aria-label="Volver">‹</button>
 <button id="exit" type="button" hidden>Salir</button>
@@ -90,9 +98,12 @@ function paint(base,index){
    if(current!==generation)return
    const old=base.style.backgroundImage && !matchMedia('(prefers-reduced-motion: reduce)').matches ? base.cloneNode(true):null
    const sheet=index>=11
-   base.style.backgroundImage=sheet?art(index)+', '+art(2):art(index)
-   base.style.backgroundSize=sheet?'100% auto, 303% 100%':'100% 100%'
-   base.style.backgroundPosition='center'
+   const stationery=index===1||sheet
+   base.className=sheet?'paper-frame':''
+   base.style.setProperty('--sheet',sheet?art(index):'none')
+   base.style.backgroundImage=art(stationery?1:index)
+   base.style.backgroundSize=stationery?'108.6% 111.8%':'100% 100%'
+   base.style.backgroundPosition=stationery?'52% 24.6%':'center'
    if(old){
      old.removeAttribute('id')
      old.style.cssText+=';position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat'
@@ -103,7 +114,7 @@ function paint(base,index){
  }
  if(img.complete&&img.naturalWidth)draw()
  else img.decode().then(draw,draw)
- if(index===1){warm(2);warm(11)}
+ if(index===1)warm(11)
  if(index>=11)warm(index===15?3:index+1)
  if(index===3)warm(4)
  if(index===4)for(let i=5;i<=10;i++)warm(i)
