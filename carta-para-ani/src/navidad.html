@@ -4,7 +4,7 @@
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 *{box-sizing:border-box}body{margin:0;background:#2e1c14;display:grid;place-items:center;height:100svh}
 main{position:relative;width:min(100vw,50svh);aspect-ratio:1/2;overflow:hidden;isolation:isolate;touch-action:manipulation}
-button{font:inherit;border:0;background:transparent;padding:0;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.leaf{display:none}button{font:inherit;border:0;background:transparent;padding:0;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #base,.outgoing,#zones,.slot,#panel,.face{position:absolute;inset:0}
 #base{pointer-events:none;background:center/100% 100% no-repeat;transition:filter .22s,transform .22s}
 #back,#close{position:absolute;z-index:2;touch-action:manipulation;top:2%;left:1%;width:44px;height:44px;color:#fffbf1df;font:28px Georgia;text-shadow:0 1px 3px #211}
@@ -44,21 +44,38 @@ button{font:inherit;border:0;background:transparent;padding:0;color:inherit;curs
  body{display:block;height:100dvh;overflow:hidden}
  main{width:100%;height:100%;aspect-ratio:auto}
  /* Artwork and tap targets share one undistorted coordinate system. */
- main{--w:min(100vw,57dvh)}
- main[data-view="wallet"]{--w:min(100vw,53dvh)}
+ main{--w:min(99vw,54dvh);background:url(assets/scene/wood.webp) center/cover}
+ main[data-view="wallet"]{--w:min(104vw,52dvh)}
+ main[data-view="gift"]{--w:min(100vw,63dvh)}
  #base,#zones,.outgoing{
    width:var(--w);height:calc(2 * var(--w));inset:50% auto auto 50%;
    translate:-50% -50%;
  }
- main[data-view="gift"] :is(#base,#zones,.outgoing){
-   top:min(50%,calc(100dvh - var(--w)));
+ main[data-view="paper"] #zones{width:100%;height:100%}
+ main[data-view="paper"]::before{
+   content:"";position:absolute;width:calc(var(--w) * 1.0741);aspect-ratio:1/2;
+   top:8%;left:calc(50% + var(--w) * .0996);
+   transform-origin:85.795% 10.71%;transform:translate(-85.795%,-10.71%) rotate(-22deg);
+   background:url(assets/mesa-verde.webp) center/100% 100%;
+   clip-path:polygon(5.52% 16.91%,85.8% 10.71%,92.79% 34.84%,12.51% 40.7%)
  }
- main::before{content:"";position:absolute;inset:0;background:var(--art) center/100% 100% no-repeat}
- @media(max-aspect-ratio:1/2){
-   main::before{background-size:100% 200vw;background-repeat:repeat-y}
-   main[data-view="gift"]::before{background-position:bottom;background-size:100% 120%;background-repeat:no-repeat}
+ .leaf{display:none}
+ main[data-view="paper"] .layered{
+   background-image:none!important;filter:drop-shadow(-2px 4px 4px #170a0399)
  }
- .read::before{filter:brightness(.45) blur(10px)}
+ .layered .leaf{display:block;position:absolute;inset:0;background:center/100% 100%;
+   -webkit-mask:var(--cut) center/100% 75% no-repeat;mask:var(--cut) center/100% 75% no-repeat}
+ .layered .wreath{-webkit-mask-size:108.594% 111.816%;mask-size:108.594% 111.816%;
+   -webkit-mask-position:52.27% 24.38%;mask-position:52.27% 24.38%}
+ main[data-view="gift"],main[data-view="wallet"]{background-image:var(--art);background-position:left top;background-size:100% 375%}
+ main[data-view="wallet"]{background-size:1000% 100%}
+ main[data-view="gift"] :is(#base,#zones){top:46%}
+ main[data-view="gift"] #base{ -webkit-mask-image:linear-gradient(transparent,#000 17%,#000 72%,transparent 84%);mask-image:linear-gradient(transparent,#000 17%,#000 72%,transparent 84%) }
+ main[data-view="gift"]::after{
+   content:"";position:absolute;pointer-events:none;width:min(100vw,56dvh);aspect-ratio:1/2;
+   bottom:0;left:50%;translate:-50% 0;background:var(--art) center/100% 100%;
+   -webkit-mask-image:linear-gradient(transparent 83%,black 89%);mask-image:linear-gradient(transparent 83%,black 89%)
+ }
  #back,#close{top:max(8px,env(safe-area-inset-top))}
  #card{width:min(90vw,58dvh)}
  #exit{bottom:max(8%,env(safe-area-inset-bottom))}
@@ -136,19 +153,46 @@ const pages=[
 const gift=pages.length+2, wallet=gift+1
 let generation=0, outgoing=null, pending=false
 const sequence=[0,1,11,12,13,14,15,3,4]
+const masks=[]
+function paperMask(n){
+ if(!masks[n]){
+   const img=new Image()
+   img.src=new URL('assets/hojas/m'+n+'.png',document.baseURI).href
+   masks[n]=img
+ }
+ return masks[n]
+}
 function paint(base,index,view){
+ if(view==='paper'&&index)paperMask(index===1?0:index-10)
  const current=++generation
  const img=warm(index)
  function draw(){
    if(current!==generation)return
    pending=false
    outgoing?.remove()
-   const old=base.dataset.view===view && base.style.backgroundImage && !matchMedia('(prefers-reduced-motion: reduce)').matches ? base.cloneNode(false):null
+   const old=base.dataset.view===view && base.style.backgroundImage && !matchMedia('(prefers-reduced-motion: reduce)').matches ? base.cloneNode(true):null
    base.style.backgroundImage=art(index)
    root.style.setProperty("--art",art(index))
+   base.replaceChildren()
+   base.className=''
+   if(view==='paper' && index!==0 && window.CSS?.supports('mask-image','url("test.png")')){
+     const n=index===1?0:index-10
+     const mask=paperMask(n)
+     const attach=()=>{
+       if(current!==generation||!mask.naturalWidth)return
+       const leaf=document.createElement('div')
+       leaf.className=n?'leaf':'leaf wreath'
+       leaf.style.backgroundImage=art(index)
+       leaf.style.setProperty('--cut','url("'+mask.src+'")')
+       base.append(leaf)
+       base.className='layered'
+     }
+     if(mask.complete)attach()
+     else mask.addEventListener('load',attach,{once:true})
+   }
    base.dataset.view=root.dataset.view=view
    if(old){
-     old.removeAttribute('id');old.className='outgoing'
+     old.removeAttribute('id');old.className+=' outgoing'
      old.style.cssText+=';position:absolute;pointer-events:none;background-repeat:no-repeat;background-size:100% 100%;background-position:center'
      base.after(old)
      outgoing=old
