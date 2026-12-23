@@ -34,3 +34,9 @@ Despliegue Vercel: proyecto `carta-para-ani`, directorio raíz `carta-para-ani`.
 - Aprobada el 22 de diciembre de 2026: `public/assets/portada_navidad_aprobada.png`. Imagen original sin recorte ni recomprensión, verificada por SHA-256 en el build.
 - Disponible al seleccionar Navidad después del desbloqueo real; también visible en el modo diseño.
 - Interior: tres hojas previstas, aún pendientes de aprobación visual y contenido.
+
+## Escena de regalo aprobada
+
+`public/assets/Regalo-lateral.png` (511 × 1024), recorte original del panel lateral sobre fondo vino. Conservar sin regenerar. SHA-256 `f93bb851801955938f878f571d264c9891609de03b8ad0d79d26c3c3ada1f6a5`.
+
+Escena independiente de las tres hojas aprobadas. La integración del regalo y la billetera queda pendiente de la selección del diseño de billetera.
