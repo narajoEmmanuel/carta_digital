@@ -1,9 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { letters, isUnlocked } from './letters.js';
+import { letters, isUnlocked as isDateUnlocked } from './letters.js';
 import './styles.css';
 
 const COVER = import.meta.env.BASE_URL + 'assets/carta_principal_v2.png';
+
+// Only the Vercel preview for design-ani receives this build-time flag.
+// Production continues to use the real release dates.
+const DESIGN_PREVIEW = import.meta.env.VITE_ANI_DESIGN_PREVIEW === 'true';
+const isUnlocked = (letter, now) => DESIGN_PREVIEW || isDateUnlocked(letter, now);
 
 function App() {
   const [selected, setSelected] = useState(null);
