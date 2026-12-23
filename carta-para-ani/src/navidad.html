@@ -15,7 +15,7 @@ button{font:inherit;border:0;background:transparent;padding:0;color:inherit;curs
 #card{position:relative;width:85%;aspect-ratio:2/3;container-type:inline-size;transform-style:preserve-3d;transition:transform .5s;box-shadow:0 12px 30px #17080055;border-radius:5%}
 #card.flip{transform:rotateY(180deg)}
 .face{border-radius:5% / 3.33%;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#eee9dd center/contain no-repeat;display:grid;justify-items:center}
-#front{padding-top:16%;color:#795839;font:4.9cqw Georgia}
+#front{align-content:center;padding-top:92%;color:#795839;font:4.9cqw Georgia}
 #verse{transform:rotateY(180deg);place-content:center;background-position:left top;background-size:330%;font:6.6cqw/1.4 Verso,Georgia;color:#473f36;white-space:pre-line}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -23,7 +23,7 @@ button{font:inherit;border:0;background:transparent;padding:0;color:inherit;curs
 <div id="panel"><button id="card" aria-label="Voltear tarjeta"><span id="front" class="face"></span><span id="verse" class="face"></span></button><button id="close" aria-label="Volver a la billetera">×</button></div></main>
 <script>
 const $=id=>document.getElementById(id), root=document.querySelector('main')
-const assets=['carta_principal_v2.png','portada_navidad_aprobada.png','hojas.png','Regalo-lateral.png','Billetera-vertical.png',...Array.from({length:5},(_,i)=>'tarjeta'+(i+1)+'.webp')].map(f=>'assets/'+f)
+const assets=['carta_principal_v2.png','portada_navidad_aprobada.png','hojas.png','Regalo-lateral.png','Billetera-vertical.png',...Array.from({length:5},(_,i)=>'tarjetas/'+(5-i)+'.png'),'tarjeta1.webp'].map(f=>'assets/'+f)
 const art=i=>'url("'+assets[i]+'")'
 const titles=['Pastor y oveja','Cruz','Campo','Flores','Playa']
 const embedded=window.parent!==window
@@ -53,7 +53,7 @@ function openCard(i){
  active=i
  $('front').style.backgroundImage=art(5+i)
  $('front').textContent=i===0?'Ezequiel 34:15':''
- $('verse').style.backgroundImage=art(5)
+ $('verse').style.backgroundImage=art(10)
  $('verse').textContent=i===0?'Yo mismo cuidaré\nde mis ovejas\ny les daré un lugar\npara que se recuesten\nen paz':''
  $('card').className='';$('card').ariaLabel=titles[i]+', voltear tarjeta'
  root.className='read';$('zones').inert=true;$('back').hidden=true;$('card').focus()
