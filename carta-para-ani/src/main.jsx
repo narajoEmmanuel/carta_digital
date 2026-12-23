@@ -106,24 +106,24 @@ function App() {
     <main className="experience" aria-label="Carta para Ani">
       <div className="scene">
         <img className="cover" src={COVER} alt="Tres sobres sobre una mesa de madera" draggable="false" width="852" height="1846" />
-        <div className="piece piece-seals" style={{'--dw':64,'--x':0,'--y':-65,'--mask':'url('+import.meta.env.BASE_URL+'assets/scene/seals.png)'}}>
-          <img className="piece-image" src={COVER} alt="" draggable="false" />
+        <div className="piece piece-seals" style={{'--dw':64,'--x':0,'--y':-65}}>
+          <img className="piece-image" src={import.meta.env.BASE_URL+'assets/scene/seals.webp'} alt="" draggable="false" />
           {details.filter(item => ["conchas","biblioteca","costa-rica"].includes(item.id)).map(item => renderZone(item))}
         </div>
-        <div className="piece piece-gifts" style={{'--dw':68,'--x':133,'--y':0,'--mask':'url('+import.meta.env.BASE_URL+'assets/scene/gifts.png)'}}>
-          <img className="piece-image" src={COVER} alt="" draggable="false" />
+        <div className="piece piece-gifts" style={{'--dw':68,'--x':133,'--y':0}}>
+          <img className="piece-image" src={import.meta.env.BASE_URL+'assets/scene/gifts.webp'} alt="" draggable="false" />
           {details.filter(item => ["beads"].includes(item.id)).map(item => renderZone(item))}
         </div>
-        <div className="piece piece-pen" style={{'--dw':32,'--x':169,'--y':-23,'--mask':'url('+import.meta.env.BASE_URL+'assets/scene/pen.png)'}}>
-          <img className="piece-image" src={COVER} alt="" draggable="false" />
+        <div className="piece piece-pen" style={{'--dw':32,'--x':169,'--y':-23}}>
+          <img className="piece-image" src={import.meta.env.BASE_URL+'assets/scene/pen.webp'} alt="" draggable="false" />
           {details.filter(item => ["pen"].includes(item.id)).map(item => renderZone(item))}
         </div>
-        <div className="piece piece-napkin" style={{'--dw':47,'--x':0,'--y':-102,'--mask':'url('+import.meta.env.BASE_URL+'assets/scene/napkin.png)'}}>
-          <img className="piece-image" src={COVER} alt="" draggable="false" />
+        <div className="piece piece-napkin" style={{'--dw':47,'--x':0,'--y':-102}}>
+          <img className="piece-image" src={import.meta.env.BASE_URL+'assets/scene/napkin.webp'} alt="" draggable="false" />
           {details.filter(item => ["napkin","cuff"].includes(item.id)).map(item => renderZone(item))}
         </div>
-        <div className="piece piece-cards" style={{'--dw':101,'--x':32,'--y':-110,'--mask':'url('+import.meta.env.BASE_URL+'assets/scene/cards.png)'}}>
-          <img className="piece-image" src={COVER} alt="" draggable="false" />
+        <div className="piece piece-cards" style={{'--dw':101,'--x':32,'--y':-110}}>
+          <img className="piece-image" src={import.meta.env.BASE_URL+'assets/scene/cards.webp'} alt="" draggable="false" />
           {details.filter(item => ["paper"].includes(item.id)).map(item => renderZone(item))}
           {letters.map(item => renderZone(item, true))}
         </div>
