@@ -5,8 +5,8 @@
 main{position:relative;width:min(100vw,50svh);aspect-ratio:1/2;overflow:hidden;isolation:isolate;touch-action:manipulation}
 button{font:inherit;border:0;background:transparent;padding:0;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #base,#zones,.slot,#panel,.face{position:absolute;inset:0}
-#base{background:center/100% 100% no-repeat;transition:filter .22s,transform .22s}
-#back,#close{position:absolute;top:2%;left:1%;width:44px;height:44px;color:#fffbf1df;font:28px Georgia;text-shadow:0 1px 3px #211}
+#base{pointer-events:none;background:center/100% 100% no-repeat;transition:filter .22s,transform .22s}
+#back,#close{position:absolute;z-index:2;touch-action:manipulation;top:2%;left:1%;width:44px;height:44px;color:#fffbf1df;font:28px Georgia;text-shadow:0 1px 3px #211}
 #close{left:auto;right:1%;font:22px Arial}
 .slot{width:100%;height:100%}
 #panel{display:none;perspective:1100px;place-items:center}
@@ -18,7 +18,7 @@ button{font:inherit;border:0;background:transparent;padding:0;color:inherit;curs
 #front{align-content:center;padding-top:92%;color:#795839;font:4.9cqw Georgia}
 #verse{transform:rotateY(180deg);place-content:center;background-position:left top;background-size:330%;font:6.6cqw/1.4 Verso,Georgia;color:#473f36;white-space:pre-line}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-#exit{position:absolute;bottom:12%;left:50%;transform:translateX(-50%);min-width:94px;min-height:44px;color:#e7d4bade;font:italic 15px Georgia,serif;letter-spacing:.02em}
+#exit{position:absolute;z-index:2;touch-action:manipulation;bottom:12%;left:50%;transform:translateX(-50%);min-width:94px;min-height:44px;color:#e7d4bade;font:italic 15px Georgia,serif;letter-spacing:.02em}
 #exit:active{opacity:.65}
 .read #exit{display:none}
 .gift-box{
@@ -35,12 +35,13 @@ button{font:inherit;border:0;background:transparent;padding:0;color:inherit;curs
   82%{transform:translateX(-.12%) rotate(-.25deg)}
  }
 }
-/* All six views share the full-height cover photograph. Only the inside
-   of the stationery changes, keeping the deckled edge and envelope intact. */
+/* Keep the full photographed paper and shadow. Blend only the surrounding desk. */
 .paper-frame::after{
  content:"";position:absolute;inset:0;
  background:var(--sheet,none) center/100% 75% no-repeat;
- clip-path:polygon(6.1% 23.7%,90.6% 19.65%,97.2% 81.25%,13.5% 84.6%);
+ --desk-blend:linear-gradient(177deg,transparent 15.7%,#000 19.6%,#000 84.2%,transparent 85.1%);
+ -webkit-mask-image:var(--desk-blend);
+ mask-image:var(--desk-blend);
  pointer-events:none
 }
 </style>
@@ -162,8 +163,11 @@ function openCard(i){
  root.className='read';$('zones').inert=true;$('back').hidden=true;$('card').focus()
 }
 function goHome(){
- if(embedded)parent.postMessage('cerrar-navidad',location.origin)
- else {page=0;render()}
+ if(!embedded){page=0;render();return}
+ // The same-origin srcdoc frame has an about:srcdoc URL, not the app URL.
+ const dialog=window.frameElement?.closest('dialog')
+ if(dialog?.open){dialog.close();return}
+ parent.postMessage('cerrar-navidad',new URL(document.baseURI).origin)
 }
 function previous(){
  if(active>=0){root.className='';$('zones').inert=false;$('back').hidden=page===wallet;$('zones').children[active].focus();active=-1;return}
