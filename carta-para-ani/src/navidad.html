@@ -42,8 +42,12 @@ function render(){
  base.style.backgroundSize=paper?'303% 100%':'100% 100%'
  base.style.backgroundPosition=paper?['0%','50%','100%'][page-2]+' center':'center'
  $('zones').replaceChildren();$('back').hidden=!page
+ $('back').ariaLabel=page===6?'Volver a las tres cartas':'Volver'
  if(!page)zone('Navidad',next,15,43,65,7)
- else if(page===6)titles.forEach((title,i)=>zone(title,()=>openCard(i),22,12+i*12.5,58,12.5))
+ else if(page===6){
+   zone('Volver a las tres cartas',goHome)
+   titles.forEach((title,i)=>zone(title,()=>openCard(i),22,12+i*12.5,58,12.5))
+ }
  else if(page===5)zone('Abrir regalo',next,20,32,78,34)
  else zone('Pasar hoja',next)
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)base.animate([{opacity:.65},{opacity:1}],{duration:240})
@@ -58,9 +62,13 @@ function openCard(i){
  $('card').className='';$('card').ariaLabel=titles[i]+', voltear tarjeta'
  root.className='read';$('zones').inert=true;$('back').hidden=true;$('card').focus()
 }
+function goHome(){
+ if(embedded)parent.postMessage('cerrar-navidad',location.origin)
+ else {page=0;render()}
+}
 function previous(){
- if(active>=0){root.className='';$('zones').inert=false;$('back').hidden=false;$('zones').children[active].focus();active=-1;return}
- if(page===1&&embedded){parent.postMessage('cerrar-navidad',window.parent.location.origin);return}
+ if(active>=0){root.className='';$('zones').inert=false;$('back').hidden=false;$('zones').children[active+1].focus();active=-1;return}
+ if(page===6||page===1){goHome();return}
  if(page){page--;render()}
 }
 $('back').onclick=$('close').onclick=previous
@@ -70,3 +78,4 @@ root.ontouchstart=e=>{start=e.touches[0].clientX}
 root.ontouchend=e=>{const dx=e.changedTouches[0].clientX-start;if(active<0&&page>=1&&page<=4&&Math.abs(dx)>55){ignoreUntil=Date.now()+350;dx<0?next():previous()}}
 render()
 </script></html>
+

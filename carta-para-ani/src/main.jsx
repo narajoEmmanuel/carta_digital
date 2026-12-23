@@ -119,7 +119,7 @@ function App() {
             {DESIGN_PREVIEW ? (
               <iframe ref={viewer} title="Navidad" srcDoc={christmasPreview} style={{display:'block', width:'100%', height:'100%', border:0, position:'absolute', inset:0}} />
             ) : <>
-            <img src={CHRISTMAS_COVER} alt="Feliz Navidad, te desea Emma Naranjo. Carta con corona de flores dibujadas a lápiz." width="887" height="1774" draggable="false" />
+            <img src={CHRISTMAS_COVER} alt="Feliz Navidad, te desea Emma. Carta con corona de flores dibujadas a lápiz." width="887" height="1774" draggable="false" />
             <button type="button" className="christmas-back" aria-label="Volver a las tres cartas" onClick={closeLetter} autoFocus>‹</button>
             </>}
           </section>

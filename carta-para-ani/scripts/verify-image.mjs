@@ -10,7 +10,7 @@ if (actual !== expected) {
 console.log('Portada aprobada intacta.');
 
 const christmas = await readFile(new URL('../public/assets/portada_navidad_aprobada.png', import.meta.url));
-const christmasExpected = 'b7de381aa546b756dc70c0f52916059969e8a54504877990043d671006763b8f';
+const christmasExpected = '58123fac31430ada89422d740e9fec07a1ddc28a83c818bb161e299bf8cdc3fd';
 if (createHash('sha256').update(christmas).digest('hex') !== christmasExpected) {
   throw new Error('La portada de Navidad aprobada no es idéntica al PNG original.');
 }
