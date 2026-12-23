@@ -45,8 +45,13 @@ function render(){
  $('back').ariaLabel=page===6?'Volver a las tres cartas':'Volver'
  if(!page)zone('Navidad',next,15,43,65,7)
  else if(page===6){
-   zone('Volver a las tres cartas',goHome)
-   titles.forEach((title,i)=>zone(title,()=>openCard(i),22,12+i*12.5,58,12.5))
+   // Visible artwork above each leather pocket, in the original 508 x 1024 image.
+   const tops=[128,252,383,512,637]
+   const bottoms=[243,375,503,627,752]
+   titles.forEach((title,i)=>{
+     zone(title,()=>openCard(i),116/508*100,tops[i]/1024*100,288/508*100,(bottoms[i]-tops[i])/1024*100)
+     $('zones').children[i].style.clipPath='polygon(0 15%,2% 4%,7% 0,93% 0,98% 4%,100% 15%,100% 84%,94% 84%,86% 100%,14% 100%,6% 84%,0 84%)'
+   })
  }
  else if(page===5)zone('Abrir regalo',next,20,32,78,34)
  else zone('Pasar hoja',next)
@@ -67,7 +72,7 @@ function goHome(){
  else {page=0;render()}
 }
 function previous(){
- if(active>=0){root.className='';$('zones').inert=false;$('back').hidden=false;$('zones').children[active+1].focus();active=-1;return}
+ if(active>=0){root.className='';$('zones').inert=false;$('back').hidden=false;$('zones').children[active].focus();active=-1;return}
  if(page===6||page===1){goHome();return}
  if(page){page--;render()}
 }
