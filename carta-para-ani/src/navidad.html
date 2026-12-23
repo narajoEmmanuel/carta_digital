@@ -5,7 +5,7 @@
 main{position:relative;width:min(100vw,50svh);aspect-ratio:1/2;overflow:hidden;isolation:isolate;touch-action:manipulation}
 button{font:inherit;border:0;background:transparent;padding:0;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #base,#zones,.slot,#panel,.face{position:absolute;inset:0}
-#base{background:center/100% 100% no-repeat;transition:filter .25s}
+#base{background:center/100% 100% no-repeat;transition:filter .22s,transform .22s}
 #back,#close{position:absolute;top:2%;left:1%;width:44px;height:44px;color:#fffbf1df;font:28px Georgia;text-shadow:0 1px 3px #211}
 #close{left:auto;right:1%;font:22px Arial}
 .slot{width:100%;height:100%}
@@ -27,20 +27,50 @@ const assets=['carta_principal_v2.png','portada_navidad_aprobada.png','hojas.png
 const art=i=>'url("'+assets[i]+'")'
 const titles=['Pastor y oveja','Cruz','Campo','Flores','Playa']
 const embedded=window.parent!==window
-let page=embedded?1:0, active=-1, start, ignoreUntil=0
+let page=embedded?1:0, active=-1, start
+const cache=new Map()
+function warm(i){
+ if(!cache.has(i)){
+   const img=new Image()
+   img.src=assets[i]
+   cache.set(i,img)
+ }
+ return cache.get(i)
+}
+let generation=0
+function paint(base,index,size,position){
+ const current=++generation
+ const img=warm(index)
+ function draw(){
+   if(current!==generation)return
+   const old=base.style.backgroundImage && !matchMedia('(prefers-reduced-motion: reduce)').matches ? base.cloneNode(false):null
+   base.style.backgroundImage=art(index)
+   base.style.backgroundSize=size
+   base.style.backgroundPosition=position
+   if(old){
+     old.removeAttribute('id')
+     old.style.cssText+=';position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat'
+     base.after(old)
+     const fade=old.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-out',fill:'forwards'})
+     fade.onfinish=()=>old.remove()
+   }
+ }
+ if(img.complete&&img.naturalWidth)draw()
+ else img.decode().then(draw,draw)
+ if(index<5)warm(index+1)
+ if(index>=3)for(let i=5;i<=10;i++)warm(i)
+}
 function zone(label,action,left=0,top=0,width=100,height=100){
  const b=document.createElement('button')
  b.className='slot';b.ariaLabel=label
  Object.assign(b.style,{left:left+'%',top:top+'%',width:width+'%',height:height+'%'})
- b.onclick=()=>{if(Date.now()>ignoreUntil)action()}
+ b.onclick=action
  $('zones').append(b)
 }
 function render(){
  const paper=page>=2&&page<=4
  const base=$('base')
- base.style.backgroundImage=art(paper?2:page>4?page-2:page)
- base.style.backgroundSize=paper?'303% 100%':'100% 100%'
- base.style.backgroundPosition=paper?['0%','50%','100%'][page-2]+' center':'center'
+ paint(base,paper?2:page>4?page-2:page,paper?'303% 100%':'100% 100%',paper?['0%','50%','100%'][page-2]+' center':'center')
  $('zones').replaceChildren();$('back').hidden=!page
  $('back').ariaLabel=page===6?'Volver a las tres cartas':'Volver'
  if(!page)zone('Navidad',next,15,43,65,7)
@@ -55,7 +85,7 @@ function render(){
  }
  else if(page===5)zone('Abrir regalo',next,20,32,78,34)
  else zone('Pasar hoja',next)
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches)base.animate([{opacity:.65},{opacity:1}],{duration:240})
+
 }
 function next(){if(page<6){page++;render()}}
 function openCard(i){
@@ -80,7 +110,7 @@ $('back').onclick=$('close').onclick=previous
 $('card').onclick=()=>$('card').classList.toggle('flip')
 document.onkeydown=e=>{if(e.key==='Escape'||e.key==='ArrowLeft'){e.preventDefault();previous()}else if(e.key==='ArrowRight'&&active<0&&page>0&&page<5)next()}
 root.ontouchstart=e=>{start=e.touches[0].clientX}
-root.ontouchend=e=>{const dx=e.changedTouches[0].clientX-start;if(active<0&&page>=1&&page<=4&&Math.abs(dx)>55){ignoreUntil=Date.now()+350;dx<0?next():previous()}}
+root.addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-start;if(active<0&&page>=1&&page<=4&&Math.abs(dx)>55){if(e.cancelable)e.preventDefault();dx<0?next():previous()}},{passive:false})
 render()
 </script></html>
 
