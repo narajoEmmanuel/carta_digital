@@ -113,7 +113,7 @@ function App() {
         {letters.map(item => renderZone(item, true))}
       </div>
       <dialog ref={dialog} className={'letter-dialog ' + (selected?.color || '') + (showChristmasCover ? ' letter-dialog--photo' : '')} onClose={onClose}
-        onClick={event => { if (event.target === dialog.current) closeLetter(); }}
+        onClick={event => { if (!showChristmasCover && event.target === dialog.current) closeLetter(); }}
         aria-labelledby="letter-title">
         {showChristmasCover ? (
           <section className="christmas-cover">

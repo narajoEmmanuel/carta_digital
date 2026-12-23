@@ -18,20 +18,16 @@ button{font:inherit;border:0;background:transparent;padding:0;color:inherit;curs
 #front{align-content:center;padding-top:92%;color:#795839;font:4.9cqw Georgia}
 #verse{transform:rotateY(180deg);place-content:center;background-position:left top;background-size:330%;font:6.6cqw/1.4 Verso,Georgia;color:#473f36;white-space:pre-line}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@font-face{font-family:Grafito;src:url(assets/grafito.ttf);font-weight:300}
-main{container-type:inline-size}
-.writing{position:absolute;left:13.5%;top:50.5%;width:74%;transform:translateY(-50%) rotate(-4.6deg);font:300 4.28cqw/1.34 Grafito,cursive;color:#39373a;mix-blend-mode:multiply;opacity:.91;-webkit-text-stroke:.012em currentColor;white-space:pre-line;text-wrap:pretty;overflow-wrap:break-word;-webkit-text-size-adjust:none}
-.writing p{margin:0}
-.writing p+p{margin-top:.88em}
-.writing.first{top:52.5%}
-.writing.first p:first-child{font-size:1.04em;text-align:center;padding-left:12%}
-.writing.end p:last-child{text-align:right;padding-right:9%}
+#exit{position:absolute;bottom:12%;left:50%;transform:translateX(-50%);min-width:94px;min-height:44px;color:#f6e3c4;font:italic 19px Georgia,serif;letter-spacing:.04em;border:1px solid #f6e3c46b;border-radius:24px;background:#27110938}
+#exit:active{background:#f6e3c421}
+.read #exit{display:none}
 </style>
 <main><div id="base"></div><div id="zones"></div><button id="back" aria-label="Volver">‹</button>
+<button id="exit" type="button" hidden>Salir</button>
 <div id="panel"><button id="card" aria-label="Voltear tarjeta"><span id="front" class="face"></span><span id="verse" class="face"></span></button><button id="close" aria-label="Volver a la billetera">×</button></div></main>
 <script>
 const $=id=>document.getElementById(id), root=document.querySelector('main')
-const assets=['carta_principal_v2.png','portada_navidad_aprobada.png','hojas.png','Regalo-lateral.png','Billetera-vertical.png',...Array.from({length:5},(_,i)=>'tarjetas/'+(5-i)+'.png'),'tarjeta1.webp'].map(f=>'assets/'+f)
+const assets=['carta_principal_v2.png','portada_navidad_aprobada.png','hojas.png','Regalo-lateral.png','Billetera-vertical.png',...Array.from({length:5},(_,i)=>'tarjetas/'+(5-i)+'.png'),'tarjeta1.webp',...Array.from({length:5},(_,i)=>'hojas/'+(i+1)+'.webp')].map(f=>'assets/'+f)
 const art=i=>'url("'+assets[i]+'")'
 const titles=['Pastor y oveja','Cruz','Campo','Flores','Playa']
 const embedded=window.parent!==window
@@ -72,40 +68,17 @@ const pages=[
  ]
 ]
 const gift=pages.length+2, wallet=gift+1
-document.fonts.load('300 18px Grafito')
-function writePage(base,n){
- base.replaceChildren()
- if(n<0||n>=pages.length)return
- const block=document.createElement('article')
- block.className='writing'+(n===0?' first':'')+([3,4].includes(n)?' end':'')
- for(const paragraph of pages[n]){
-  const line=document.createElement('p')
-  line.textContent=paragraph
-  block.append(line)
- }
- base.append(block)
- function fit(){
-  if(!block.isConnected)return
-  const limit=base.clientHeight*(n === 0 ? .44 : .498)
-  block.style.fontSize=''
-  for(let size=4.24;block.offsetHeight>limit&&size>=3.55;size-=.04){
-   block.style.fontSize=size+'cqw'
-  }
- }
- document.fonts.ready.then(fit)
- window.onresize=fit
-}
 let generation=0
-function paint(base,index,size,position){
+function paint(base,index){
  const current=++generation
  const img=warm(index)
  function draw(){
    if(current!==generation)return
    const old=base.style.backgroundImage && !matchMedia('(prefers-reduced-motion: reduce)').matches ? base.cloneNode(true):null
-   writePage(base,page-2)
-   base.style.backgroundImage=art(index)
-   base.style.backgroundSize=size
-   base.style.backgroundPosition=position
+   const sheet=index>=11
+   base.style.backgroundImage=sheet?art(index)+', '+art(2):art(index)
+   base.style.backgroundSize=sheet?'100% auto, 303% 100%':'100% 100%'
+   base.style.backgroundPosition='center'
    if(old){
      old.removeAttribute('id')
      old.style.cssText+=';position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat'
@@ -116,8 +89,10 @@ function paint(base,index,size,position){
  }
  if(img.complete&&img.naturalWidth)draw()
  else img.decode().then(draw,draw)
- if(index<5)warm(index+1)
- if(index>=3)for(let i=5;i<=10;i++)warm(i)
+ if(index===1){warm(2);warm(11)}
+ if(index>=11)warm(index===15?3:index+1)
+ if(index===3)warm(4)
+ if(index===4)for(let i=5;i<=10;i++)warm(i)
 }
 function zone(label,action,left=0,top=0,width=100,height=100){
  const b=document.createElement('button')
@@ -129,10 +104,9 @@ function zone(label,action,left=0,top=0,width=100,height=100){
 function render(){
  const paper=page>=2&&page<gift
  const base=$('base')
- const position=page===2?'0%':page===gift-1?'100%':'50%'
- paint(base,paper?2:page>=gift?page-gift+3:page,paper?'303% 100%':'100% 100%',paper?position+' center':'center')
- $('zones').replaceChildren();$('back').hidden=!page
- $('back').ariaLabel=page===wallet?'Volver a las tres cartas':'Volver'
+ paint(base,paper?11+page-2:page>=gift?page-gift+3:page)
+ $('zones').replaceChildren();$('back').hidden=!page||page===wallet
+ $('exit').hidden=page!==wallet
  if(!page)zone('Navidad',next,15,43,65,7)
  else if(page===wallet){
    // Visible artwork above each leather pocket, in the original 508 x 1024 image.
@@ -144,7 +118,7 @@ function render(){
    })
  }
  else if(page===gift)zone('Abrir regalo',next,20,32,78,34)
- else zone('Pasar hoja',next)
+ else {zone('Pasar hoja',next);if(paper)$('zones').children[0].ariaLabel=pages[page-2].join('\n\n')+' Pasar hoja'}
 
 }
 function next(){if(page<wallet){page++;render()}}
@@ -162,10 +136,12 @@ function goHome(){
  else {page=0;render()}
 }
 function previous(){
- if(active>=0){root.className='';$('zones').inert=false;$('back').hidden=false;$('zones').children[active].focus();active=-1;return}
- if(page===wallet||page===1){goHome();return}
+ if(active>=0){root.className='';$('zones').inert=false;$('back').hidden=page===wallet;$('zones').children[active].focus();active=-1;return}
+ if(page===wallet)return
+ if(page===1){goHome();return}
  if(page){page--;render()}
 }
+$('exit').onclick=()=>{if(page===wallet&&active<0)goHome()}
 $('back').onclick=$('close').onclick=previous
 $('card').onclick=()=>$('card').classList.toggle('flip')
 document.onkeydown=e=>{if(e.key==='Escape'||e.key==='ArrowLeft'){e.preventDefault();previous()}else if(e.key==='ArrowRight'&&active<0&&page>0&&page<gift)next()}
