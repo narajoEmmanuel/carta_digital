@@ -21,6 +21,20 @@ button{font:inherit;border:0;background:transparent;padding:0;color:inherit;curs
 #exit{position:absolute;bottom:12%;left:50%;transform:translateX(-50%);min-width:94px;min-height:44px;color:#f6e3c4;font:italic 19px Georgia,serif;letter-spacing:.04em;border:1px solid #f6e3c46b;border-radius:24px;background:#27110938}
 #exit:active{background:#f6e3c421}
 .read #exit{display:none}
+.gift-box{
+ clip-path:polygon(34.4% 40.6%,47% 39%,56% 38.6%,56% 37%,80% 37%,80% 38.5%,92.1% 38.9%,92.1% 42.7%,91.3% 43%,91% 52.5%,85% 53.6%,81% 53.6%,79% 53.2%,75% 53.1%,66% 53.55%,55% 53.6%,49% 52.4%,58% 52.2%,62% 51.7%,64% 50.4%,63.3% 49.2%,61% 48.7%,48% 48.1%,41% 47.5%,35.4% 47.8%,35.4% 44%,34.4% 44%);
+ background:center/100% 100% no-repeat;
+ transform-origin:65% 53%;
+}
+@media(prefers-reduced-motion:no-preference){
+ .gift-box{animation:gift-hint .52s ease-in-out .55s both}
+ @keyframes gift-hint{
+  0%,100%{transform:none}
+  16%,48%{transform:translateX(-.32%) rotate(-.65deg)}
+  32%,64%{transform:translateX(.32%) rotate(.65deg)}
+  82%{transform:translateX(-.12%) rotate(-.25deg)}
+ }
+}
 </style>
 <main><div id="base"></div><div id="zones"></div><button id="back" aria-label="Volver">‹</button>
 <button id="exit" type="button" hidden>Salir</button>
@@ -53,12 +67,12 @@ const pages=[
   "Estoy muy orgulloso de todo lo que haces! Por todos los esfuerzos que has hecho para llevar tu familia a los pies de Cristo. Te apoyo y te seguiré apoyando en todas las decisiones que tomes; porque admiro los pasos que estás dando: firmes y valientes. Sigue así! Valdrá la pena! "
  ],
  [
-  "… Te pensé mucho el otro día en tu posada de los Gómez (la verdad que diario) (pero específicamente esta ocasión al ser especial), de verdad espero que haya sido muy especial y el inicio de una tradición familiar muy linda. ",
+  "… Te pensé mucho el otro día en tu posada de los Gómez (la verdad que diario) (pero específicamente esta ocasión al ser única), de verdad espero que haya sido muy especial y el inicio de una tradición familiar muy linda. ",
   "También espero que hayas pasado súper lindo en tus posadas con amigos y con primas. Yo cierro mis ojos y te imagino con esa sonrisa hermosa que traes, muy feliz y radiante, con ese camanance que te da el toque perfecto, y te imagino viéndote tan tan tan linda. Eres muy demasiado bonita Danielita 🥹✨ "
  ],
  [
   "Que esta noche buena nos sea un lindo recordatorio de todo lo que Jesús hizo por nosotros al venir a este mundo. También le mando un abrazo cálido y fuerte a tus padres, a tu hermano y a tus primos y tíos! Y, ojalá ganes muchos premios en los juegos que hagan!! ",
-  "En fin, pásala hermoso está fría Navidad, abrígate bien, no te vayas a enfermar con estos fríos sí? Es más, disfruta de una buena peli y de un buen hot coco por mí.",
+  "En fin, pásala hermoso esta fría Navidad, abrígate bien, no te vayas a enfermar con estos fríos sí? Es más, disfruta de una buena peli y de un buen hot coco por mí.",
   "Cuídate siempre! \nTe quiere mucho, \nEmma. "
  ],
  [
@@ -117,7 +131,12 @@ function render(){
      $('zones').children[i].style.clipPath='polygon(0 15%,2% 4%,7% 0,93% 0,98% 4%,100% 15%,100% 84%,94% 84%,86% 100%,14% 100%,6% 84%,0 84%)'
    })
  }
- else if(page===gift)zone('Abrir regalo',next,20,32,78,34)
+ else if(page===gift){
+   zone('Abrir regalo',next)
+   const box=$('zones').children[0]
+   box.className='slot gift-box'
+   box.style.backgroundImage=art(3)
+ }
  else {zone('Pasar hoja',next);if(paper)$('zones').children[0].ariaLabel=pages[page-2].join('\n\n')+' Pasar hoja'}
 
 }
