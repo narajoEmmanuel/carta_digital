@@ -35,22 +35,21 @@ button{font:inherit;border:0;background:transparent;padding:0;color:inherit;curs
   82%{transform:translateX(-.12%) rotate(-.25deg)}
  }
 }
-/* Keep the full photographed paper and shadow. Blend only the surrounding desk. */
-.paper-frame::after{
- content:"";position:absolute;inset:0;
- background:var(--sheet,none) center/100% 75% no-repeat;
- --desk-blend:linear-gradient(177deg,transparent 15.7%,#000 19.6%,#000 84.2%,transparent 85.1%);
- -webkit-mask-image:var(--desk-blend);
- mask-image:var(--desk-blend);
- pointer-events:none
+/* The mask follows the original paper fibers, including the irregular corners. */
+.paper-frame::before,.paper-frame::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:var(--sheet) var(--pos)/var(--size) no-repeat;
+ -webkit-mask:var(--edge) var(--pos)/var(--size) no-repeat;
+ mask:var(--edge) var(--pos)/var(--size) no-repeat
 }
+.paper-frame::before{background-color:#160e05; background-image:none;transform:translate(-.4%,.45%);opacity:.48}
 </style>
 <main><div id="base"></div><div id="zones"></div><button id="back" aria-label="Volver">‹</button>
 <button id="exit" type="button" hidden>Salir</button>
 <div id="panel"><button id="card" aria-label="Voltear tarjeta"><span id="front" class="face"></span><span id="verse" class="face"></span></button><button id="close" aria-label="Volver a la billetera">×</button></div></main>
 <script>
 const $=id=>document.getElementById(id), root=document.querySelector('main')
-const assets=['carta_principal_v2.png','portada_navidad_aprobada.png','hojas.png','Regalo-lateral.png','Billetera-vertical.png',...Array.from({length:5},(_,i)=>'tarjetas/'+(5-i)+'.png'),'tarjeta1.webp',...Array.from({length:5},(_,i)=>'hojas/'+(i+1)+'.webp')].map(f=>'assets/'+f)
+const assets=['carta_principal_v2.png','portada_navidad_aprobada.png','hojas.png','Regalo-lateral.png','Billetera-vertical.png',...Array.from({length:5},(_,i)=>'tarjetas/'+(5-i)+'.png'),'tarjeta1.webp',...Array.from({length:5},(_,i)=>'hojas/'+(i+1)+'.webp'),'mesa-verde.webp',...Array.from({length:6},(_,i)=>'hojas/m'+i+'.png')].map(f=>'assets/'+f)
 const art=i=>'url("'+assets[i]+'")'
 const titles=['Pastor y oveja','Cruz','Campo','Flores','Playa']
 const embedded=window.parent!==window
@@ -100,11 +99,16 @@ function paint(base,index){
    const old=base.style.backgroundImage && !matchMedia('(prefers-reduced-motion: reduce)').matches ? base.cloneNode(true):null
    const sheet=index>=11
    const stationery=index===1||sheet
-   base.className=sheet?'paper-frame':''
-   base.style.setProperty('--sheet',sheet?art(index):'none')
-   base.style.backgroundImage=art(stationery?1:index)
-   base.style.backgroundSize=stationery?'108.6% 111.8%':'100% 100%'
-   base.style.backgroundPosition=stationery?'52% 24.6%':'center'
+   base.className=stationery?'paper-frame':''
+   if(stationery){
+     base.style.setProperty('--sheet',art(index))
+     base.style.setProperty('--edge',art(sheet?index+7:17))
+     base.style.setProperty('--size',sheet?'100% 75%':'108.6% 111.8%')
+     base.style.setProperty('--pos',sheet?'center':'52% 24.6%')
+   }
+   base.style.backgroundImage=art(stationery?16:index)
+   base.style.backgroundSize=stationery?'100% 115%':'100% 100%'
+   base.style.backgroundPosition='center'
    if(old){
      old.removeAttribute('id')
      old.style.cssText+=';position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat'
@@ -113,10 +117,12 @@ function paint(base,index){
      fade.onfinish=()=>old.remove()
    }
  }
- if(img.complete&&img.naturalWidth)draw()
- else img.decode().then(draw,draw)
- if(index===1)warm(11)
- if(index>=11)warm(index===15?3:index+1)
+ const layers=[img]
+ if(index===1||index>=11)layers.push(warm(16),warm(index===1?17:index+7))
+ if(layers.every(layer=>layer.complete&&layer.naturalWidth))draw()
+ else Promise.all(layers.map(layer=>layer.decode())).then(draw,draw)
+ if(index===1){warm(11);warm(18)}
+ if(index>=11){warm(index===15?3:index+1);if(index<15)warm(index+8)}
  if(index===3)warm(4)
  if(index===4)for(let i=5;i<=10;i++)warm(i)
 }
@@ -183,5 +189,6 @@ root.ontouchstart=e=>{start=e.touches[0].clientX}
 root.addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-start;if(active<0&&page>=1&&page<gift&&Math.abs(dx)>55){if(e.cancelable)e.preventDefault();dx<0?next():previous()}},{passive:false})
 render()
 </script></html>
+
 
 
