@@ -37,32 +37,28 @@ button{font:inherit;border:0;background:transparent;padding:0;color:inherit;curs
  }
 }
 #verse{grid-template-columns:100%;grid-auto-rows:max-content;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
-#verse-text{width:100%;mix-blend-mode:multiply;opacity:.84;text-wrap:pretty}
+#verse-text{width:100%;mix-blend-mode:multiply;opacity:.94;text-wrap:pretty}
+#verse:has(.ink){padding:0;overflow:hidden}
+.ink{width:min(100%,352px);height:auto;display:block;margin:auto}
 @media (orientation:portrait) and (max-width:600px){
  body{display:block;height:100dvh;overflow:hidden}
  main{width:100%;height:100%;aspect-ratio:auto}
  /* Artwork and tap targets share one undistorted coordinate system. */
- main{--w:min(100vw,55dvh)}
+ main{--w:min(100vw,57dvh)}
  main[data-view="wallet"]{--w:min(100vw,53dvh)}
- main[data-view="gift"]{--w:min(100vw,50dvh)}
  #base,#zones,.outgoing{
    width:var(--w);height:calc(2 * var(--w));inset:50% auto auto 50%;
    translate:-50% -50%;
  }
- main[data-view="gift"] :is(#base,#zones,.outgoing){left:0;translate:0 -50%}
- /* Only the outer texture continues beyond the original frame. */
+ main[data-view="gift"] :is(#base,#zones,.outgoing){
+   top:min(50%,calc(100dvh - var(--w)));
+ }
  main::before{content:"";position:absolute;inset:0;background:var(--art) center/100% 100% no-repeat}
- @media(max-aspect-ratio:1/2){main::before{background-size:100% 200vw;background-repeat:repeat-y}}
+ @media(max-aspect-ratio:1/2){
+   main::before{background-size:100% 200vw;background-repeat:repeat-y}
+   main[data-view="gift"]::before{background-position:bottom;background-size:100% 120%;background-repeat:no-repeat}
+ }
  .read::before{filter:brightness(.45) blur(10px)}
- #base::before,#base::after,.outgoing::before,.outgoing::after{
-   content:"";position:absolute;inset:0;background:inherit;
-   transform-origin:left center;transform:scaleX(-3);
-   clip-path:inset(0 90% 0 0)
- }
- #base::after,.outgoing::after{
-   transform-origin:right center;clip-path:inset(0 0 0 90%)
- }
- main[data-view="gift"] #base::after{transform:scaleX(-8);clip-path:inset(0 0 0 94%)}
  #back,#close{top:max(8px,env(safe-area-inset-top))}
  #card{width:min(90vw,58dvh)}
  #exit{bottom:max(8%,env(safe-area-inset-bottom))}
@@ -140,17 +136,17 @@ const pages=[
 const gift=pages.length+2, wallet=gift+1
 let generation=0, outgoing=null, pending=false
 const sequence=[0,1,11,12,13,14,15,3,4]
-function paint(base,index){
+function paint(base,index,view){
  const current=++generation
  const img=warm(index)
  function draw(){
    if(current!==generation)return
    pending=false
    outgoing?.remove()
-   const old=base.dataset.view===root.dataset.view && base.style.backgroundImage && !matchMedia('(prefers-reduced-motion: reduce)').matches ? base.cloneNode(false):null
+   const old=base.dataset.view===view && base.style.backgroundImage && !matchMedia('(prefers-reduced-motion: reduce)').matches ? base.cloneNode(false):null
    base.style.backgroundImage=art(index)
    root.style.setProperty("--art",art(index))
-   base.dataset.view=root.dataset.view
+   base.dataset.view=root.dataset.view=view
    if(old){
      old.removeAttribute('id');old.className='outgoing'
      old.style.cssText+=';position:absolute;pointer-events:none;background-repeat:no-repeat;background-size:100% 100%;background-position:center'
@@ -178,14 +174,15 @@ function zone(label,action,left=0,top=0,width=100,height=100){
  $('zones').append(b)
 }
 function render(){
- root.dataset.view=page===gift?'gift':page===wallet?'wallet':'paper'
+ const view=page===gift?'gift':page===wallet?'wallet':'paper'
  const paper=page>=2&&page<gift
  const base=$('base')
- paint(base,sequence[page])
+ paint(base,sequence[page],view)
  $('zones').replaceChildren();$('back').hidden=!page||page===wallet
  $('exit').hidden=page!==wallet
  if(!page)zone('Navidad',next,15,43,65,7)
  else if(page===wallet){
+   for(let i=0;i<5;i++)inkImage(i)
    // Visible artwork above each leather pocket, in the original 508 x 1024 image.
    const tops=[128,252,383,512,637]
    const bottoms=[243,375,503,627,752]
@@ -204,13 +201,28 @@ function render(){
 
 }
 function next(){if(!pending&&page<wallet){page++;render()}}
+const inks=[]
+function inkImage(i){
+ if(!inks[i]){
+   const img=new Image()
+   img.alt=verses[i][1]
+   img.className='ink'
+   img.src='assets/tinta'+i+'.svg'
+   inks[i]=img
+ }
+ return inks[i]
+}
 function openCard(i){
  active=i
  $('front').style.backgroundImage=art(5+i)
  $('front').textContent=verses[i][0]
  $('verse').style.backgroundImage=art(10)
  $('verse-text').textContent=verses[i][1]
- $('card').ariaDescription=$('verse-text').textContent
+ $('card').ariaDescription=verses[i][1]
+ const img=inkImage(i)
+ const show=()=>{if(active===i&&img.naturalWidth)$('verse-text').replaceChildren(img)}
+ if(img.complete)show()
+ else img.addEventListener('load',show,{once:true})
  $('card').className='';$('card').ariaLabel=titles[i]+', voltear tarjeta'
  root.className='read';$('zones').inert=true;$('back').hidden=true;$('card').focus();$('verse').scrollTop=0
 }
