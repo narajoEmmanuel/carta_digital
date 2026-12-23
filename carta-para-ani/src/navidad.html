@@ -39,7 +39,9 @@ main{position:relative;width:min(100vw,50svh);aspect-ratio:1/2;overflow:hidden;i
 #verse{grid-template-columns:100%;grid-auto-rows:max-content;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 #verse-text{width:100%;mix-blend-mode:multiply;opacity:.94;text-wrap:pretty}
 #verse:has(.ink){padding:0;overflow:hidden}
-.ink{width:min(100%,352px);height:auto;display:block;margin:auto}
+#verse-text:has(.ink){position:absolute;inset:0;overflow:hidden;border-radius:inherit;mix-blend-mode:normal;opacity:1}
+.ink{width:100%;height:100%;object-fit:contain;display:block}
+.ink.ezequiel{transform:scale(1.03)}
 @media (orientation:portrait) and (max-width:600px){
  body{display:block;height:100dvh;overflow:hidden}
  main{width:100%;height:100%;aspect-ratio:auto}
@@ -256,8 +258,8 @@ function inkImage(i){
  if(!inks[i]){
    const img=new Image()
    img.alt=verses[i][1]
-   img.className='ink'
-   img.src='assets/tinta'+i+'.svg'
+   img.className=i===0?'ink ezequiel':'ink'
+   img.src='assets/pluma'+i+'.webp'
    inks[i]=img
  }
  return inks[i]
