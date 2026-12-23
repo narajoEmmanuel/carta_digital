@@ -5,6 +5,7 @@ import { details, seals, TOUCH_DURATION } from './scene.js';
 import './styles.css';
 
 const COVER = import.meta.env.BASE_URL + 'assets/carta_principal_v2.png';
+const CHRISTMAS_COVER = import.meta.env.BASE_URL + 'assets/portada_navidad_aprobada.png';
 
 // Only the Vercel preview for design-ani receives this build-time flag.
 // Production continues to use the real release dates.
@@ -90,6 +91,8 @@ function App() {
     );
   }
 
+  const showChristmasCover = selected?.id === 'navidad' && isUnlocked(selected, now);
+
   return (
     <main className="experience" aria-label="Carta para Ani">
       <div className="scene">
@@ -97,10 +100,16 @@ function App() {
         {details.map(item => renderZone(item))}
         {letters.map(item => renderZone(item, true))}
       </div>
-      <dialog ref={dialog} className={'letter-dialog ' + (selected?.color || '')} onClose={onClose}
+      <dialog ref={dialog} className={'letter-dialog ' + (selected?.color || '') + (showChristmasCover ? ' letter-dialog--photo' : '')} onClose={onClose}
         onClick={event => { if (event.target === dialog.current) closeLetter(); }}
         aria-labelledby="letter-title">
-        {selected && (
+        {showChristmasCover ? (
+          <section className="christmas-cover">
+            <h1 id="letter-title" className="sr-only">Carta de Navidad</h1>
+            <img src={CHRISTMAS_COVER} alt="Feliz Navidad, te desea Emma Naranjo. Carta con corona de flores dibujadas a lápiz." width="887" height="1774" draggable="false" />
+            <button type="button" className="christmas-back" aria-label="Volver a las tres cartas" onClick={closeLetter} autoFocus>‹</button>
+          </section>
+        ) : selected && (
           <section className="letter-status">
             <h1 id="letter-title">{selected.title}</h1>
             <p>{isUnlocked(selected, now) ? 'La carta aún está en preparación.' : 'Se abre el ' + selected.displayDate + '.'}</p>

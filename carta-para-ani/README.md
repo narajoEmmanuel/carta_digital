@@ -11,7 +11,7 @@ Hora de Costa Rica, UTC-06:00:
 - Año Nuevo, 31 de diciembre de 2026.
 - Cumpleaños, 18 de enero de 2027.
 
-El estado de bloqueo se calcula en el dispositivo. No constituye un control de acceso privado. Los interiores todavía no están diseñados ni incluidos; se incorporarán después de la aprobación. No subir textos personales sin autorización.
+El estado de bloqueo se calcula en el dispositivo. No constituye un control de acceso privado. La portada navideña se muestra al abrir la carta disponible. Las hojas interiores y sus textos se incorporarán después de la aprobación. No subir textos personales sin autorización.
 
 ## Desarrollo
 ```sh
@@ -29,3 +29,8 @@ Despliegue Vercel: proyecto `carta-para-ani`, directorio raíz `carta-para-ani`.
 - Señal para indicar que los sobres son interactivos: aprobada; opción 2, pequeño latido de los sellos originales (escala máxima 1,065, secuencial, sin halos). Conservar el comportamiento y la composición de la portada.
 - Símbolos y contenido de interiores: pendientes de aprobación.
 - Modo diseño: la rama `design-ani` recibe una variable de Vercel únicamente de preview que desbloquea las cartas para revisar los interiores; producción respeta las fechas.
+
+## Portada de Navidad
+- Aprobada el 22 de diciembre de 2026: `public/assets/portada_navidad_aprobada.png`. Imagen original sin recorte ni recomprensión, verificada por SHA-256 en el build.
+- Disponible al seleccionar Navidad después del desbloqueo real; también visible en el modo diseño.
+- Interior: tres hojas previstas, aún pendientes de aprobación visual y contenido.
