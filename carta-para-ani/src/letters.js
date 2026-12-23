@@ -12,7 +12,7 @@ export const letters = Object.freeze([
   {
     id: 'navidad',
     title: 'Navidad',
-    releaseAt: '2026-12-25T00:00:00-06:00',
+    releaseAt: null,
     displayDate: '25 de diciembre',
     color: 'green',
     polygon: '12.2% 42.9%, 77.5% 36.84%, 88% 57.1%, 85.4% 57.3%, 82% 48.65%, 17% 54.6%',
@@ -28,10 +28,11 @@ export const letters = Object.freeze([
 ]);
 
 export function isUnlocked(letter, now = Date.now()) {
-  return Number(now) >= Date.parse(letter.releaseAt);
+  return letter.releaseAt === null || Number(now) >= Date.parse(letter.releaseAt);
 }
 
 export function countdown(letter, now = Date.now()) {
+  if (letter.releaseAt === null) return [0, 0, 0, 0];
   const seconds = Math.max(0, Math.ceil((Date.parse(letter.releaseAt) - Number(now)) / 1000));
   return [Math.floor(seconds / 86400), Math.floor(seconds / 3600) % 24,
     Math.floor(seconds / 60) % 60, seconds % 60];
