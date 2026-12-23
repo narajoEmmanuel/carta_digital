@@ -1,6 +1,7 @@
 <!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Carta para Ani</title>
 <style>
-@font-face{font-family:Verso;src:url(assets/letra.ttf)}
+@font-face{font-family:Verso;src:url(assets/eb-garamond.woff) format('woff');font-display:swap}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 *{box-sizing:border-box}body{margin:0;background:#2e1c14;display:grid;place-items:center;height:100svh}
 main{position:relative;width:min(100vw,50svh);aspect-ratio:1/2;overflow:hidden;isolation:isolate;touch-action:manipulation}
 button{font:inherit;border:0;background:transparent;padding:0;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -16,7 +17,7 @@ button{font:inherit;border:0;background:transparent;padding:0;color:inherit;curs
 #card.flip{transform:rotateY(180deg)}
 .face{border-radius:5% / 3.33%;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#eee9dd center/contain no-repeat;display:grid;justify-items:center}
 #front{align-content:center;padding-top:92%;color:#795839;font:4.9cqw Georgia}
-#verse{transform:rotateY(180deg);place-content:center;background-position:left top;background-size:330%;font:6.6cqw/1.4 Verso,Georgia;color:#473f36;white-space:pre-line}
+#verse{transform:rotateY(180deg);place-content:safe center;background-position:left top;background-size:330%;padding:8%;font:9pt/1.45 Verso,Georgia,serif;color:#312b25;text-align:left;white-space:pre-line;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #exit{position:absolute;z-index:2;touch-action:manipulation;bottom:12%;left:50%;transform:translateX(-50%);min-width:94px;min-height:44px;color:#e7d4bade;font:italic 15px Georgia,serif;letter-spacing:.02em}
 #exit:active{opacity:.65}
@@ -35,10 +36,21 @@ button{font:inherit;border:0;background:transparent;padding:0;color:inherit;curs
   82%{transform:translateX(-.12%) rotate(-.25deg)}
  }
 }
+#verse{grid-template-columns:100%;overflow:auto;scrollbar-width:none}
+#verse-text{width:100%;max-height:100%;mix-blend-mode:multiply;opacity:.84;text-wrap:pretty}
+@media (orientation:portrait) and (max-width:600px){
+ body{display:block;height:auto;overscroll-behavior:contain}
+ main{width:100%}
+ #back,#close{position:fixed;top:max(8px,env(safe-area-inset-top))}
+ #panel{position:fixed}
+ #card{width:min(85vw,58vh);width:min(85vw,58dvh)}
+ body:has(.read){overflow:hidden}
+ #exit{bottom:max(12%,env(safe-area-inset-bottom))}
+}
 </style>
 <main><div id="base"></div><div id="zones"></div><button id="back" aria-label="Volver">‹</button>
 <button id="exit" type="button" hidden>Salir</button>
-<div id="panel"><button id="card" aria-label="Voltear tarjeta"><span id="front" class="face"></span><span id="verse" class="face"></span></button><button id="close" aria-label="Volver a la billetera">×</button></div></main>
+<div id="panel"><button id="card" aria-label="Voltear tarjeta"><span id="front" class="face"></span><span id="verse" class="face"><span id="verse-text"></span></span></button><button id="close" aria-label="Volver a la billetera">×</button></div></main>
 <script>
 const $=id=>document.getElementById(id), root=document.querySelector('main')
 const assets=['carta_principal_v2.png','lectura/0.webp','hojas.png','Regalo-lateral.png','Billetera-vertical.png',...Array.from({length:5},(_,i)=>'tarjetas/'+(5-i)+'.png'),'tarjeta1.webp',...Array.from({length:5},(_,i)=>'lectura/'+(i+1)+'.webp')].map(f=>'assets/'+f)
@@ -121,7 +133,15 @@ function zone(label,action,left=0,top=0,width=100,height=100){
  b.onclick=action
  $('zones').append(b)
 }
+function alignScene(){
+ if(!window.scrollTo||!matchMedia('(orientation:portrait) and (max-width:600px)').matches || active>=0)return
+ const overflow=Math.max(0,root.clientHeight-window.innerHeight)
+ // The caption for the gift is near the bottom of the photograph.
+ window.scrollTo(0, page===gift ? overflow : overflow/2)
+}
+window.addEventListener?.('orientationchange',()=>requestAnimationFrame(alignScene))
 function render(){
+ alignScene()
  const paper=page>=2&&page<gift
  const base=$('base')
  paint(base,sequence[page])
@@ -151,9 +171,9 @@ function openCard(i){
  active=i
  $('front').style.backgroundImage=art(5+i)
  $('front').textContent=i===0?'Ezequiel 34:12, 15-16':''
- $('verse').style.backgroundImage=i===0?'url("assets/ezequiel.webp")':art(10)
- $('verse').style.backgroundSize=i===0?'100% 100%':''
- $('card').ariaDescription=i===0?"Como un pastor que cuida de sus ovejas cuando están dispersas, así cuidaré de ti y te rescataré de todos aquellos lugares donde, en un día oscuro, te extraviaste.\n\nYo mismo cuidaré de ti y te daré un lugar donde puedas descansar en paz.\n\nTe buscaré y te traeré sana y salva de regreso a casa. Vendaré tus heridas y te devolveré las fuerzas.":''
+ $('verse').style.backgroundImage=art(10)
+ $('verse-text').textContent=i===0?"Como un pastor que cuida de sus ovejas cuando están dispersas, así cuidaré de ti y te rescataré de todos aquellos lugares donde, en un día oscuro, te extraviaste.\n\nYo mismo cuidaré de ti y te daré un lugar donde puedas descansar en paz.\n\nTe buscaré y te traeré sana y salva de regreso a casa. Vendaré tus heridas y te devolveré las fuerzas.":''
+ $('card').ariaDescription=$('verse-text').textContent
  $('card').className='';$('card').ariaLabel=titles[i]+', voltear tarjeta'
  root.className='read';$('zones').inert=true;$('back').hidden=true;$('card').focus()
 }
@@ -174,10 +194,11 @@ $('exit').onclick=()=>{if(page===wallet&&active<0)goHome()}
 $('back').onclick=$('close').onclick=previous
 $('card').onclick=()=>$('card').classList.toggle('flip')
 document.onkeydown=e=>{if(e.key==='Escape'||e.key==='ArrowLeft'){e.preventDefault();previous()}else if(e.key==='ArrowRight'&&active<0&&page>0&&page<gift)next()}
-root.ontouchstart=e=>{start=e.touches[0].clientX}
-root.addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-start;if(active<0&&page>=1&&page<gift&&Math.abs(dx)>55){if(e.cancelable)e.preventDefault();dx<0?next():previous()}},{passive:false})
+root.ontouchstart=e=>{start=e.touches[0]}
+root.addEventListener("touchend",e=>{if(!start)return;const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;start=null;if(Math.abs(dx)>Math.abs(dy)*1.4&&active<0&&page>=1&&page<gift&&Math.abs(dx)>55){if(e.cancelable)e.preventDefault();dx<0?next():previous()}},{passive:false})
 render()
 </script></html>
+
 
 
 
