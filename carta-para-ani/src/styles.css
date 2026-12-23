@@ -201,3 +201,6 @@ body { overscroll-behavior: none; }
   .christmas-cover { height: 100%; aspect-ratio: auto; }
 }
 
+
+/* Do not animate the hidden seals while the letter is open. */
+body:has(.letter-dialog[open]) .seal-heartbeat { animation-play-state: paused; }

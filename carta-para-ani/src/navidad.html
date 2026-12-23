@@ -6,7 +6,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 main{position:relative;width:min(100vw,50svh);aspect-ratio:1/2;overflow:hidden;isolation:isolate;touch-action:manipulation}
 .leaf{display:none}button{font:inherit;border:0;background:transparent;padding:0;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #base,.outgoing,#zones,.slot,#panel,.face{position:absolute;inset:0}
-#base{pointer-events:none;background:center/100% 100% no-repeat;transition:filter .22s,transform .22s}
+#base{pointer-events:none;background:center/100% 100% no-repeat;transition:transform .18s}
 #back,#close{position:absolute;z-index:2;touch-action:manipulation;top:2%;left:1%;width:44px;height:44px;color:#fffbf1df;font:28px Georgia;text-shadow:0 1px 3px #211}
 #close{left:auto;right:1%;font:22px Arial}
 .slot{width:100%;height:100%}
@@ -70,7 +70,7 @@ main{position:relative;width:min(100vw,50svh);aspect-ratio:1/2;overflow:hidden;i
  .layered .wreath{-webkit-mask-size:108.594% 111.816%;mask-size:108.594% 111.816%;
    -webkit-mask-position:52.27% 24.38%;mask-position:52.27% 24.38%}
  main[data-view="gift"],main[data-view="wallet"]{background-image:var(--art);background-position:left top;background-size:100% 375%}
- main[data-view="wallet"],main[data-view="gift"]{background-image:url(assets/Regalo-lateral.png);background-size:103% 375%;background-position:center 2%}
+ main[data-view="wallet"],main[data-view="gift"]{background-image:url(assets/regalo.webp);background-size:103% 375%;background-position:center 2%}
  main[data-view="wallet"] #base{
    -webkit-mask-image:linear-gradient(90deg,transparent 1%,black 10%,black 90%,transparent 99%),linear-gradient(transparent 1%,black 4%,black 96%,transparent 99%);
    -webkit-mask-composite:source-in;
@@ -88,13 +88,16 @@ main{position:relative;width:min(100vw,50svh);aspect-ratio:1/2;overflow:hidden;i
  #card{width:min(90vw,58dvh)}
  #exit{bottom:max(8%,env(safe-area-inset-bottom))}
 }
+#zones{touch-action:manipulation}
+#card{will-change:transform}
+main[aria-busy="true"] #base{opacity:.93}
 </style>
 <main><div id="base"></div><div id="zones"></div><button id="back" aria-label="Volver">‹</button>
-<button id="exit" type="button" hidden>Salir</button>
+<button id="retry" hidden style="position:absolute;z-index:4;left:50%;bottom:3%;transform:translateX(-50%);padding:12px 16px;color:white;background:#291910dc;border-radius:12px">Reintentar</button><button id="exit" type="button" hidden>Salir</button>
 <div id="panel"><button id="card" aria-label="Voltear tarjeta"><span id="front" class="face"></span><span id="verse" class="face"><span id="verse-text"></span></span></button><button id="close" aria-label="Volver a la billetera">×</button></div></main>
 <script>
 const $=id=>document.getElementById(id), root=document.querySelector('main')
-const assets=['carta_principal_v2.png','lectura/0.webp','hojas.png','Regalo-lateral.png','Billetera-vertical.png',...Array.from({length:5},(_,i)=>'tarjetas/'+(5-i)+'.png'),'tarjeta1.webp',...Array.from({length:5},(_,i)=>'lectura/'+(i+1)+'.webp')].map(f=>'assets/'+f)
+const assets=['carta_principal_v2.png','lectura/0.webp','hojas.png','regalo.webp','billetera.webp',...Array.from({length:5},(_,i)=>'tarjetas/'+(5-i)+'.png'),'tarjeta1.webp',...Array.from({length:5},(_,i)=>'lectura/'+(i+1)+'.webp')].map(f=>'assets/'+f)
 const art=i=>'url("'+assets[i]+'")'
 const titles=['Pastor y oveja','Cruz','Campo','Flores','Playa']
 const verses=[
@@ -122,15 +125,24 @@ const verses=[
 const embedded=window.parent!==window
 let page=embedded?1:0, active=-1, start
 const cache=new Map()
-function warm(i){
- if(!cache.has(i)){
-   const img=new Image()
-   img.decoding='async'
-   img.src=assets[i]
-   if(img.decode)img.decode().catch(()=>{})
-   cache.set(i,img)
- }
- return cache.get(i)
+function ready(src,priority='auto'){
+ if(cache.has(src))return cache.get(src)
+ const img=new Image()
+ img.decoding='async'
+ img.fetchPriority=priority
+ const loaded=new Promise(done=>{
+   const timer=setTimeout(()=>{img.onload=img.onerror=null;done(null)},8000)
+   const resolve=value=>{clearTimeout(timer);done(value)}
+   img.onerror=()=>resolve(null)
+   img.onload=async()=>{
+     try{await img.decode?.()}catch{}
+     resolve(img.naturalWidth?img:null)
+   }
+   img.src=src
+ })
+ const task=loaded.then(value=>{if(!value)cache.delete(src);return value})
+ cache.set(src,task)
+ return task
 }
 const pages=[
  [
@@ -159,64 +171,76 @@ const pages=[
  ]
 ]
 const gift=pages.length+2, wallet=gift+1
-let generation=0, outgoing=null, pending=false
+let generation=0, outgoing=null, pending=null, queued=false, busyTimer, cardRequest=0
 const sequence=[0,1,11,12,13,14,15,3,4]
-const masks=[]
-function paperMask(n){
- if(!masks[n]){
-   const img=new Image()
-   img.src=new URL('assets/hojas/m'+n+'.png',document.baseURI).href
-   masks[n]=img
- }
- return masks[n]
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+function prepare(p){
+ const index=sequence[p],paper=p>0&&p<gift
+ return Promise.all([ready(assets[index]),paper?ready('assets/hojas/m'+(p-1)+'.png'):null])
 }
-function paint(base,index,view){
- if(view==='paper'&&index)paperMask(index===1?0:index-10)
+async function preloadCards(){
+ for(let i=0;i<5;i++){
+   await Promise.all([ready(assets[5+i],'low'),ready('assets/pluma'+i+'.webp','low')])
+ }
+}
+function failure(retry){
+ const button=$('retry')
+ button.hidden=false
+ button.onclick=()=>{button.hidden=true;retry()}
+}
+function stopLoading(){
+ clearTimeout(busyTimer)
+ root.removeAttribute('aria-busy')
+ pending=null
+}
+async function render(target=page){
  const current=++generation
- const img=warm(index)
- function draw(){
-   if(current!==generation)return
-   pending=false
-   outgoing?.remove()
-   const old=base.dataset.view===view && base.style.backgroundImage && !matchMedia('(prefers-reduced-motion: reduce)').matches ? base.cloneNode(true):null
-   base.style.backgroundImage=art(index)
-   root.style.setProperty("--art",art(index))
-   base.replaceChildren()
-   base.className=''
-   if(view==='paper' && index!==0 && window.CSS?.supports('mask-image','url("test.png")')){
-     const n=index===1?0:index-10
-     const mask=paperMask(n)
-     const attach=()=>{
-       if(current!==generation||!mask.naturalWidth)return
-       const leaf=document.createElement('div')
-       leaf.className=n?'leaf':'leaf wreath'
-       leaf.style.backgroundImage=art(index)
-       leaf.style.setProperty('--cut','url("'+mask.src+'")')
-       base.append(leaf)
-       base.className='layered'
-     }
-     if(mask.complete)attach()
-     else mask.addEventListener('load',attach,{once:true})
-   }
-   base.dataset.view=root.dataset.view=view
-   if(old){
-     old.removeAttribute('id');old.className+=' outgoing'
-     old.style.cssText+=';position:absolute;pointer-events:none;background-repeat:no-repeat;background-size:100% 100%;background-position:center'
-     base.after(old)
-     outgoing=old
-     const fade=old.animate([{opacity:1},{opacity:0}],{duration:150,easing:'ease-out',fill:'forwards'})
-     fade.onfinish=()=>old.remove()
-   }
+ pending=target
+ clearTimeout(busyTimer)
+ busyTimer=setTimeout(()=>root.setAttribute('aria-busy','true'),160)
+ const index=sequence[target]
+ const task=prepare(target)
+ for(let p=target+1;p<=Math.min(wallet,target+2);p++)prepare(p)
+ let [img,mask]=await task
+ if(current!==generation)return
+ if(!img)[img,mask]=await prepare(target)
+ if(current!==generation)return
+ stopLoading()
+ if(!img){
+   queued=false
+   failure(()=>render(target))
+   return
  }
- if(img.complete&&img.naturalWidth)draw()
- else if(img.complete){cache.delete(index); pending=false; base.style.backgroundImage=art(index)}
- else {
-   pending=true
-   img.addEventListener('load',draw,{once:true})
-   img.addEventListener('error',()=>{if(current===generation){pending=false;cache.delete(index)}},{once:true})
+ $('retry').hidden=true
+ const base=$('base')
+ const view=target===gift?'gift':target===wallet?'wallet':'paper'
+ const old=base.firstElementChild
+ outgoing?.remove()
+ const frame=document.createElement('div')
+ frame.style.cssText='position:absolute;inset:0;background:center/100% 100% no-repeat'
+ frame.style.backgroundImage=art(index)
+ if(mask && CSS.supports('mask-image','url("test.png")')){
+   const leaf=document.createElement('div')
+   leaf.className=target===1?'leaf wreath':'leaf'
+   leaf.style.backgroundImage=art(index)
+   leaf.style.setProperty('--cut','url("'+mask.src+'")')
+   frame.append(leaf)
+   frame.className='layered'
  }
- for(const i of sequence.slice(page+1,page+3))warm(i)
- if(index===4)for(let i=5;i<=10;i++)warm(i)
+ base.prepend(frame)
+ if(old&&view==='paper'&&root.dataset.view===view&&!reduced.matches){
+   outgoing=old
+   const animation=old.animate([{opacity:1},{opacity:0}],{duration:150,easing:'ease-out',fill:'forwards'})
+   animation.onfinish=()=>{old.remove();if(outgoing===old)outgoing=null}
+ }else old?.remove()
+ root.style.setProperty('--art',art(index))
+ root.dataset.view=view
+ page=target
+ controls()
+ if(page===gift||page===wallet)preloadCards()
+ const again=queued
+ queued=false
+ if(again&&page<gift)requestAnimationFrame(()=>{if(current===generation)next()})
 }
 function zone(label,action,left=0,top=0,width=100,height=100){
  const b=document.createElement('button')
@@ -225,16 +249,13 @@ function zone(label,action,left=0,top=0,width=100,height=100){
  b.onclick=action
  $('zones').append(b)
 }
-function render(){
- const view=page===gift?'gift':page===wallet?'wallet':'paper'
+function controls(){
  const paper=page>=2&&page<gift
- const base=$('base')
- paint(base,sequence[page],view)
  $('zones').replaceChildren();$('back').hidden=!page||page===wallet
  $('exit').hidden=page!==wallet
  if(!page)zone('Navidad',next,15,43,65,7)
  else if(page===wallet){
-   for(let i=0;i<5;i++)inkImage(i)
+
    // Visible artwork above each leather pocket, in the original 508 x 1024 image.
    const tops=[128,252,383,512,637]
    const bottoms=[243,375,503,627,752]
@@ -252,33 +273,33 @@ function render(){
  else {zone('Pasar hoja',next);if(paper)$('zones').children[0].ariaLabel=pages[page-2].join('\n\n')+' Pasar hoja'}
 
 }
-function next(){if(!pending&&page<wallet){page++;render()}}
-const inks=[]
-function inkImage(i){
- if(!inks[i]){
-   const img=new Image()
-   img.alt=verses[i][1]
-   img.className=i===0?'ink ezequiel':'ink'
-   img.src='assets/pluma'+i+'.webp'
-   inks[i]=img
- }
- return inks[i]
+function next(){
+ if(pending!==null){queued=pending>page&&pending<gift;return}
+ if(page<wallet)render(page+1)
 }
-function openCard(i){
+async function openCard(i){
+ const request=++cardRequest
+ const front=await ready(assets[5+i],'high') || await ready(assets[5+i],'high')
+ if(request!==cardRequest||page!==wallet)return
+ if(!front){failure(()=>openCard(i));return}
+ $('retry').hidden=true
  active=i
  $('front').style.backgroundImage=art(5+i)
  $('front').textContent=verses[i][0]
- $('verse').style.backgroundImage=art(10)
+ $('verse').style.backgroundImage='none'
  $('verse-text').textContent=verses[i][1]
  $('card').ariaDescription=verses[i][1]
- const img=inkImage(i)
- const show=()=>{if(active===i&&img.naturalWidth)$('verse-text').replaceChildren(img)}
- if(img.complete)show()
- else img.addEventListener('load',show,{once:true})
+ ready('assets/pluma'+i+'.webp','high').then(img=>{
+   if(!img||request!==cardRequest||active!==i)return
+   img.alt=verses[i][1]
+   img.className=i===0?'ink ezequiel':'ink'
+   $('verse-text').replaceChildren(img)
+ })
  $('card').className='';$('card').ariaLabel=titles[i]+', voltear tarjeta'
  root.className='read';$('zones').inert=true;$('back').hidden=true;$('card').focus();$('verse').scrollTop=0
 }
 function goHome(){
+ generation++;cardRequest++;queued=false;stopLoading()
  if(!embedded){page=0;render();return}
  // The same-origin srcdoc frame has an about:srcdoc URL, not the app URL.
  const dialog=window.frameElement?.closest('dialog')
@@ -286,10 +307,12 @@ function goHome(){
  parent.postMessage('cerrar-navidad',new URL(document.baseURI).origin)
 }
 function previous(){
+ cardRequest++;queued=false
+ if(pending!==null&&root.dataset.view){generation++;stopLoading();return}
  if(active>=0){root.className='';$('zones').inert=false;$('back').hidden=page===wallet;$('zones').children[active].focus();active=-1;return}
  if(page===wallet)return
  if(page===1){goHome();return}
- if(page){page--;render()}
+ if(page)render(page-1)
 }
 $('exit').onclick=()=>{if(page===wallet&&active<0)goHome()}
 $('back').onclick=$('close').onclick=previous

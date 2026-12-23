@@ -1,3 +1,4 @@
+import { monitorReleases } from './updates.js';
 import christmasLetter from './navidad.html?raw';
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -8,6 +9,20 @@ import './styles.css';
 const COVER = import.meta.env.BASE_URL + 'assets/carta_principal_v2.png';
 
 function App() {
+  useEffect(() => monitorReleases(), [])
+  useEffect(() => {
+    // Prepare the first spread while the recipient looks at the envelopes.
+    const initial = ['lectura/0.webp','lectura/1.webp','hojas/m0.png','hojas/m1.png','mesa-verde.webp']
+    const images = initial.map(path => {
+      const img = new Image()
+      img.decoding = 'async'
+      img.fetchPriority = 'low'
+      img.src = import.meta.env.BASE_URL + 'assets/' + path
+      img.decode?.().catch(() => {})
+      return img
+    })
+    return () => { images.length = 0 }
+  }, [])
   const [selected, setSelected] = useState(null);
   const [now, setNow] = useState(Date.now);
   const [tapped, setTapped] = useState(null);
@@ -18,14 +33,14 @@ function App() {
 
   useEffect(() => {
     const refresh = () => setNow(Date.now());
-    const interval = setInterval(refresh, 1000);
+    const interval = selected?.id === "navidad" ? null : setInterval(refresh, 1000);
     document.addEventListener('visibilitychange', refresh);
     return () => {
       clearInterval(interval);
       clearTimeout(animationTimer.current);
       document.removeEventListener('visibilitychange', refresh);
     };
-  }, []);
+  }, [selected]);
 
   useEffect(() => {
     if (selected && !dialog.current.open) dialog.current.showModal();
