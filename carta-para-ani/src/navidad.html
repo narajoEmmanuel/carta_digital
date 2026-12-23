@@ -1,0 +1,72 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Carta para Ani</title>
+<style>
+@font-face{font-family:Verso;src:url(assets/letra.ttf)}
+*{box-sizing:border-box}body{margin:0;background:#2e1c14;display:grid;place-items:center;height:100svh}
+main{position:relative;width:min(100vw,50svh);aspect-ratio:1/2;overflow:hidden;isolation:isolate;touch-action:manipulation}
+button{font:inherit;border:0;background:transparent;padding:0;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#base,#zones,.slot,#panel,.face{position:absolute;inset:0}
+#base{background:center/100% 100% no-repeat;transition:filter .25s}
+#back,#close{position:absolute;top:2%;left:1%;width:44px;height:44px;color:#fffbf1df;font:28px Georgia;text-shadow:0 1px 3px #211}
+#close{left:auto;right:1%;font:22px Arial}
+.slot{width:100%;height:100%}
+#panel{display:none;perspective:1100px;place-items:center}
+.read #base{filter:brightness(.45) blur(10px);transform:scale(1.12)}
+.read #panel{display:grid}
+#card{position:relative;width:85%;aspect-ratio:2/3;container-type:inline-size;transform-style:preserve-3d;transition:transform .5s;box-shadow:0 12px 30px #17080055;border-radius:5%}
+#card.flip{transform:rotateY(180deg)}
+.face{border-radius:5% / 3.33%;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#eee9dd center/contain no-repeat;display:grid;justify-items:center}
+#front{padding-top:16%;color:#795839;font:4.9cqw Georgia}
+#verse{transform:rotateY(180deg);place-content:center;background-position:left top;background-size:330%;font:6.6cqw/1.4 Verso,Georgia;color:#473f36;white-space:pre-line}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<main><div id="base"></div><div id="zones"></div><button id="back" aria-label="Volver">‹</button>
+<div id="panel"><button id="card" aria-label="Voltear tarjeta"><span id="front" class="face"></span><span id="verse" class="face"></span></button><button id="close" aria-label="Volver a la billetera">×</button></div></main>
+<script>
+const $=id=>document.getElementById(id), root=document.querySelector('main')
+const assets=['carta_principal_v2.png','portada_navidad_aprobada.png','hojas.png','Regalo-lateral.png','Billetera-vertical.png',...Array.from({length:5},(_,i)=>'tarjeta'+(i+1)+'.webp')].map(f=>'assets/'+f)
+const art=i=>'url("'+assets[i]+'")'
+const titles=['Pastor y oveja','Cruz','Campo','Flores','Playa']
+const embedded=window.parent!==window
+let page=embedded?1:0, active=-1, start, ignoreUntil=0
+function zone(label,action,left=0,top=0,width=100,height=100){
+ const b=document.createElement('button')
+ b.className='slot';b.ariaLabel=label
+ Object.assign(b.style,{left:left+'%',top:top+'%',width:width+'%',height:height+'%'})
+ b.onclick=()=>{if(Date.now()>ignoreUntil)action()}
+ $('zones').append(b)
+}
+function render(){
+ const paper=page>=2&&page<=4
+ const base=$('base')
+ base.style.backgroundImage=art(paper?2:page>4?page-2:page)
+ base.style.backgroundSize=paper?'303% 100%':'100% 100%'
+ base.style.backgroundPosition=paper?['0%','50%','100%'][page-2]+' center':'center'
+ $('zones').replaceChildren();$('back').hidden=!page
+ if(!page)zone('Navidad',next,15,43,65,7)
+ else if(page===6)titles.forEach((title,i)=>zone(title,()=>openCard(i),22,12+i*12.5,58,12.5))
+ else if(page===5)zone('Abrir regalo',next,20,32,78,34)
+ else zone('Pasar hoja',next)
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)base.animate([{opacity:.65},{opacity:1}],{duration:240})
+}
+function next(){if(page<6){page++;render()}}
+function openCard(i){
+ active=i
+ $('front').style.backgroundImage=art(5+i)
+ $('front').textContent=i===0?'Ezequiel 34:15':''
+ $('verse').style.backgroundImage=art(5)
+ $('verse').textContent=i===0?'Yo mismo cuidaré\nde mis ovejas\ny les daré un lugar\npara que se recuesten\nen paz':''
+ $('card').className='';$('card').ariaLabel=titles[i]+', voltear tarjeta'
+ root.className='read';$('zones').inert=true;$('back').hidden=true;$('card').focus()
+}
+function previous(){
+ if(active>=0){root.className='';$('zones').inert=false;$('back').hidden=false;$('zones').children[active].focus();active=-1;return}
+ if(page===1&&embedded){parent.postMessage('cerrar-navidad',window.parent.location.origin);return}
+ if(page){page--;render()}
+}
+$('back').onclick=$('close').onclick=previous
+$('card').onclick=()=>$('card').classList.toggle('flip')
+document.onkeydown=e=>{if(e.key==='Escape'||e.key==='ArrowLeft'){e.preventDefault();previous()}else if(e.key==='ArrowRight'&&active<0&&page>0&&page<5)next()}
+root.ontouchstart=e=>{start=e.touches[0].clientX}
+root.ontouchend=e=>{const dx=e.changedTouches[0].clientX-start;if(active<0&&page>=1&&page<=4&&Math.abs(dx)>55){ignoreUntil=Date.now()+350;dx<0?next():previous()}}
+render()
+</script></html>

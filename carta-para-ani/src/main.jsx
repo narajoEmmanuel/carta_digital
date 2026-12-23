@@ -1,3 +1,4 @@
+import christmasPreview from './navidad.html?raw';
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { letters, isUnlocked as isDateUnlocked } from './letters.js';
@@ -55,6 +56,15 @@ function App() {
 
   function closeLetter() { dialog.current.close(); }
 
+  const viewer = useRef(null);
+  useEffect(() => {
+    function onMessage(event) {
+      if (event.origin === location.origin && event.source === viewer.current?.contentWindow && event.data === 'cerrar-navidad') closeLetter();
+    }
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
+
   function onClose() {
     setSelected(null);
     origin.current?.focus({ preventScroll: true });
@@ -106,8 +116,12 @@ function App() {
         {showChristmasCover ? (
           <section className="christmas-cover">
             <h1 id="letter-title" className="sr-only">Carta de Navidad</h1>
+            {DESIGN_PREVIEW ? (
+              <iframe ref={viewer} title="Navidad" srcDoc={christmasPreview} style={{display:'block', width:'100%', height:'100%', border:0, position:'absolute', inset:0}} />
+            ) : <>
             <img src={CHRISTMAS_COVER} alt="Feliz Navidad, te desea Emma Naranjo. Carta con corona de flores dibujadas a lápiz." width="887" height="1774" draggable="false" />
             <button type="button" className="christmas-back" aria-label="Volver a las tres cartas" onClick={closeLetter} autoFocus>‹</button>
+            </>}
           </section>
         ) : selected && (
           <section className="letter-status">
