@@ -1,4 +1,4 @@
-import christmasPreview from './navidad.html?raw';
+import christmasLetter from './navidad.html?raw';
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { letters, countdown, isUnlocked as isDateUnlocked } from './letters.js';
@@ -6,7 +6,6 @@ import { details, seals, TOUCH_DURATION } from './scene.js';
 import './styles.css';
 
 const COVER = import.meta.env.BASE_URL + 'assets/carta_principal_v2.png';
-const CHRISTMAS_COVER = import.meta.env.BASE_URL + 'assets/portada_navidad_aprobada.png';
 
 // Only the Vercel preview for design-ani receives this build-time flag.
 // Production continues to use the real release dates.
@@ -118,12 +117,7 @@ function App() {
         {showChristmasCover ? (
           <section className="christmas-cover">
             <h1 id="letter-title" className="sr-only">Carta de Navidad</h1>
-            {DESIGN_PREVIEW ? (
-              <iframe ref={viewer} title="Navidad" srcDoc={christmasPreview} style={{display:'block', width:'100%', height:'100%', border:0, position:'absolute', inset:0}} />
-            ) : <>
-            <img src={CHRISTMAS_COVER} alt="Feliz Navidad. De: Emma. Carta con corona de flores dibujadas a lápiz." width="887" height="1774" draggable="false" />
-            <button type="button" className="christmas-back" aria-label="Volver a las tres cartas" onClick={closeLetter} autoFocus>‹</button>
-            </>}
+            <iframe ref={viewer} title="Navidad" srcDoc={christmasLetter} style={{display:'block', width:'100%', height:'100%', border:0, position:'absolute', inset:0}} />
           </section>
         ) : selected && (
           <section className="letter-status">
