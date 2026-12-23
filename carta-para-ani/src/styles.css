@@ -102,6 +102,32 @@ body { overscroll-behavior: none; }
 
 .envelope { touch-action: manipulation; }
 
+/* Approved option 2: only the existing photographic seal softly grows and returns.
+   The image is exactly aligned while at rest; no borders, glow or added graphics. */
+.seal-heartbeat {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  clip-path: var(--seal-mask);
+  transform-origin: var(--seal-origin);
+  opacity: 0;
+  animation: seal-heartbeat 5.5s var(--seal-delay) ease-in-out infinite;
+  will-change: transform, opacity;
+}
+.seal-heartbeat--hidden { visibility: hidden; }
+@keyframes seal-heartbeat {
+  0% { transform: scale(1); opacity: 0; }
+  2% { transform: scale(1); opacity: 1; }
+  6% { transform: scale(1.065); opacity: 1; }
+  12% { transform: scale(1); opacity: 1; }
+  14%, 100% { transform: scale(1); opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .seal-heartbeat { display: none; }
   .touch-vibration { animation: none; }
 }

@@ -26,5 +26,5 @@ Despliegue Vercel: proyecto `carta-para-ani`, directorio raíz `carta-para-ani`.
 ## Estado de aprobación de la pantalla principal
 - Portada: aprobada, sin cambios.
 - Vibración visual al tocar objetos y sobres: aprobada; vibración física cuando el navegador la admite.
-- Señal para indicar que los sobres son interactivos: pendiente de elección y aprobación. No mostrar halos ni implementar otra señal sin aprobación.
+- Señal para indicar que los sobres son interactivos: opción 2 elegida, pequeño latido de los sellos originales (escala máxima 1,065, secuencial, sin halos). Pendiente de revisión visual en modo diseño; no desplegar a producción sin aprobación.
 - Símbolos y contenido de interiores: pendientes.
