@@ -80,12 +80,15 @@ function App() {
           onClick={event => touch(item, event, isLetter)}
         />
         {seal && (
-          <img aria-hidden="true" alt=""
-            className={'seal-heartbeat' + (tapped?.id === item.id ? ' seal-heartbeat--hidden' : '')}
-            src={COVER} width="852" height="1846" draggable="false"
+          <span aria-hidden="true" className="seal-heartbeat"
             style={{
-              '--seal-mask': seal.mask,
-              '--seal-origin': seal.origin,
+              left: seal.x / 852 * 100 + '%',
+              top: seal.y / 1846 * 100 + '%',
+              width: seal.w / 852 * 100 + '%',
+              height: seal.h / 1846 * 100 + '%',
+              backgroundImage: 'url("' + COVER + '")',
+              backgroundSize: (852 / seal.w * 100) + '% ' + (1846 / seal.h * 100) + '%',
+              backgroundPosition: (seal.x / (852 - seal.w) * 100) + '% ' + (seal.y / (1846 - seal.h) * 100) + '%',
               '--seal-delay': seal.delay
             }} />
         )}

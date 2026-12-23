@@ -11,11 +11,11 @@ export const details = Object.freeze([
   { id: 'beads', title: 'Pulseras de cuentas', polygon: '87% 0%, 100% 0%, 100% 20.3%, 90% 19.6%, 79% 17.5%, 75.5% 13%, 75.5% 8.6%, 79.2% 4.0%' },
 ]);
 
-// Original seal pixels, individually masked; the photograph remains unchanged.
+// Seal bounds in the original 852 × 1846 photograph.
 export const seals = Object.freeze({
-  'ano-nuevo': { mask: 'ellipse(6.45% 2.88% at 47.89% 35.81%)', origin: '47.89% 35.81%', delay: '0.5s' },
-  navidad: { mask: 'ellipse(6.85% 3.05% at 49.53% 48.97%)', origin: '49.53% 48.97%', delay: '1.05s' },
-  cumpleanos: { mask: 'ellipse(7.18% 3.33% at 52.99% 63.84%)', origin: '52.99% 63.84%', delay: '1.6s' },
+  'ano-nuevo': { x: 355, y: 611, w: 106, h: 101, delay: '0.45s' },
+  navidad: { x: 365, y: 850, w: 113, h: 108, delay: '1.45s' },
+  cumpleanos: { x: 392, y: 1119, w: 119, h: 120, delay: '2.45s' },
 });
 
 export const TOUCH_DURATION = 180;
