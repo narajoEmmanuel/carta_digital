@@ -35,21 +35,13 @@ button{font:inherit;border:0;background:transparent;padding:0;color:inherit;curs
   82%{transform:translateX(-.12%) rotate(-.25deg)}
  }
 }
-/* The mask follows the original paper fibers, including the irregular corners. */
-.paper-frame::before,.paper-frame::after{
- content:"";position:absolute;inset:0;pointer-events:none;
- background:var(--sheet) var(--pos)/var(--size) no-repeat;
- -webkit-mask:var(--edge) var(--pos)/var(--size) no-repeat;
- mask:var(--edge) var(--pos)/var(--size) no-repeat
-}
-.paper-frame::before{background-color:#160e05; background-image:none;transform:translate(-.4%,.45%);opacity:.48}
 </style>
 <main><div id="base"></div><div id="zones"></div><button id="back" aria-label="Volver">‹</button>
 <button id="exit" type="button" hidden>Salir</button>
 <div id="panel"><button id="card" aria-label="Voltear tarjeta"><span id="front" class="face"></span><span id="verse" class="face"></span></button><button id="close" aria-label="Volver a la billetera">×</button></div></main>
 <script>
 const $=id=>document.getElementById(id), root=document.querySelector('main')
-const assets=['carta_principal_v2.png','portada_navidad_aprobada.png','hojas.png','Regalo-lateral.png','Billetera-vertical.png',...Array.from({length:5},(_,i)=>'tarjetas/'+(5-i)+'.png'),'tarjeta1.webp',...Array.from({length:5},(_,i)=>'hojas/'+(i+1)+'.webp'),'mesa-verde.webp',...Array.from({length:6},(_,i)=>'hojas/m'+i+'.png')].map(f=>'assets/'+f)
+const assets=['carta_principal_v2.png','lectura/0.webp','hojas.png','Regalo-lateral.png','Billetera-vertical.png',...Array.from({length:5},(_,i)=>'tarjetas/'+(5-i)+'.png'),'tarjeta1.webp',...Array.from({length:5},(_,i)=>'lectura/'+(i+1)+'.webp')].map(f=>'assets/'+f)
 const art=i=>'url("'+assets[i]+'")'
 const titles=['Pastor y oveja','Cruz','Campo','Flores','Playa']
 const embedded=window.parent!==window
@@ -58,7 +50,9 @@ const cache=new Map()
 function warm(i){
  if(!cache.has(i)){
    const img=new Image()
+   img.decoding='async'
    img.src=assets[i]
+   if(img.decode)img.decode().catch(()=>{})
    cache.set(i,img)
  }
  return cache.get(i)
@@ -90,40 +84,34 @@ const pages=[
  ]
 ]
 const gift=pages.length+2, wallet=gift+1
-let generation=0
+let generation=0, outgoing=null, pending=false
+const sequence=[0,1,11,12,13,14,15,3,4]
 function paint(base,index){
  const current=++generation
  const img=warm(index)
  function draw(){
    if(current!==generation)return
-   const old=base.style.backgroundImage && !matchMedia('(prefers-reduced-motion: reduce)').matches ? base.cloneNode(true):null
-   const sheet=index>=11
-   const stationery=index===1||sheet
-   base.className=stationery?'paper-frame':''
-   if(stationery){
-     base.style.setProperty('--sheet',art(index))
-     base.style.setProperty('--edge',art(sheet?index+7:17))
-     base.style.setProperty('--size',sheet?'100% 75%':'108.6% 111.8%')
-     base.style.setProperty('--pos',sheet?'center':'52% 24.6%')
-   }
-   base.style.backgroundImage=art(stationery?16:index)
-   base.style.backgroundSize=stationery?'100% 115%':'100% 100%'
-   base.style.backgroundPosition='center'
+   pending=false
+   outgoing?.remove()
+   const old=base.style.backgroundImage && !matchMedia('(prefers-reduced-motion: reduce)').matches ? base.cloneNode(false):null
+   base.style.backgroundImage=art(index)
    if(old){
      old.removeAttribute('id')
-     old.style.cssText+=';position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat'
+     old.style.cssText+=';position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat;background-size:100% 100%;background-position:center'
      base.after(old)
-     const fade=old.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-out',fill:'forwards'})
+     outgoing=old
+     const fade=old.animate([{opacity:1},{opacity:0}],{duration:150,easing:'ease-out',fill:'forwards'})
      fade.onfinish=()=>old.remove()
    }
  }
- const layers=[img]
- if(index===1||index>=11)layers.push(warm(16),warm(index===1?17:index+7))
- if(layers.every(layer=>layer.complete&&layer.naturalWidth))draw()
- else Promise.all(layers.map(layer=>layer.decode())).then(draw,draw)
- if(index===1){warm(11);warm(18)}
- if(index>=11){warm(index===15?3:index+1);if(index<15)warm(index+8)}
- if(index===3)warm(4)
+ if(img.complete&&img.naturalWidth)draw()
+ else if(img.complete){cache.delete(index); pending=false; base.style.backgroundImage=art(index)}
+ else {
+   pending=true
+   img.addEventListener('load',draw,{once:true})
+   img.addEventListener('error',()=>{if(current===generation){pending=false;cache.delete(index)}},{once:true})
+ }
+ for(const i of sequence.slice(page+1,page+3))warm(i)
  if(index===4)for(let i=5;i<=10;i++)warm(i)
 }
 function zone(label,action,left=0,top=0,width=100,height=100){
@@ -136,7 +124,7 @@ function zone(label,action,left=0,top=0,width=100,height=100){
 function render(){
  const paper=page>=2&&page<gift
  const base=$('base')
- paint(base,paper?11+page-2:page>=gift?page-gift+3:page)
+ paint(base,sequence[page])
  $('zones').replaceChildren();$('back').hidden=!page||page===wallet
  $('exit').hidden=page!==wallet
  if(!page)zone('Navidad',next,15,43,65,7)
@@ -158,7 +146,7 @@ function render(){
  else {zone('Pasar hoja',next);if(paper)$('zones').children[0].ariaLabel=pages[page-2].join('\n\n')+' Pasar hoja'}
 
 }
-function next(){if(page<wallet){page++;render()}}
+function next(){if(!pending&&page<wallet){page++;render()}}
 function openCard(i){
  active=i
  $('front').style.backgroundImage=art(5+i)
