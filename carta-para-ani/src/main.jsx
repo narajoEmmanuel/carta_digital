@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { letters, isUnlocked as isDateUnlocked } from './letters.js';
+import { details, seals, TOUCH_DURATION } from './scene.js';
 import './styles.css';
 
 const COVER = import.meta.env.BASE_URL + 'assets/carta_principal_v2.png';
@@ -13,8 +14,11 @@ const isUnlocked = (letter, now) => DESIGN_PREVIEW || isDateUnlocked(letter, now
 function App() {
   const [selected, setSelected] = useState(null);
   const [now, setNow] = useState(Date.now);
+  const [tapped, setTapped] = useState(null);
   const dialog = useRef(null);
   const origin = useRef(null);
+  const animationTimer = useRef(null);
+  const tapSequence = useRef(0);
 
   useEffect(() => {
     const refresh = () => setNow(Date.now());
@@ -22,6 +26,7 @@ function App() {
     document.addEventListener('visibilitychange', refresh);
     return () => {
       clearInterval(interval);
+      clearTimeout(animationTimer.current);
       document.removeEventListener('visibilitychange', refresh);
     };
   }, []);
@@ -30,35 +35,65 @@ function App() {
     if (selected && !dialog.current.open) dialog.current.showModal();
   }, [selected]);
 
-  function openLetter(letter, event) {
-    origin.current = event.currentTarget;
-    setNow(Date.now());
-    setSelected(letter);
+  function touch(item, event, open = false) {
+    clearTimeout(animationTimer.current);
+    // Native haptic feedback is optional; iPhone web browsers may not support it.
+    try { navigator.vibrate?.(22); } catch { /* visual feedback remains available */ }
+    const sequence = ++tapSequence.current;
+    setTapped({ id: item.id, sequence });
+    if (open) origin.current = event.currentTarget;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    animationTimer.current = setTimeout(() => {
+      setTapped(null);
+      if (open) {
+        setNow(Date.now());
+        setSelected(item);
+      }
+    }, reducedMotion ? 0 : TOUCH_DURATION);
   }
 
-  function closeLetter() {
-    dialog.current.close();
-  }
+  function closeLetter() { dialog.current.close(); }
 
   function onClose() {
     setSelected(null);
     origin.current?.focus({ preventScroll: true });
   }
 
+  function renderZone(item, isLetter = false) {
+    const seal = isLetter ? seals[item.id] : null;
+    return (
+      <div key={item.id} className="hit-zone"
+        style={{ clipPath: 'polygon(' + item.polygon + ')' }}>
+        <button
+          className="envelope"
+          type="button"
+          aria-label={item.title + (isLetter
+            ? isUnlocked(item, now) ? ', disponible' : ', disponible el ' + item.displayDate
+            : '')}
+          onClick={event => touch(item, event, isLetter)}
+        />
+        {tapped?.id === item.id && (
+          <img key={tapped.sequence} aria-hidden="true" alt="" className="touch-vibration"
+            src={COVER} width="852" height="1846" draggable="false" />
+        )}
+        {seal && (
+          <span className="seal-cue" aria-hidden="true" style={{
+            '--seal-x': seal.x + '%',
+            '--seal-y': seal.y + '%',
+            '--seal-width': seal.width + '%',
+            '--seal-delay': seal.delay + 's'
+          }} />
+        )}
+      </div>
+    );
+  }
+
   return (
     <main className="experience" aria-label="Carta para Ani">
       <div className="scene">
         <img className="cover" src={COVER} alt="Tres sobres sobre una mesa de madera" draggable="false" width="852" height="1846" />
-        {letters.map(letter => (
-          <div key={letter.id} className="hit-zone" style={{ clipPath: 'polygon(' + letter.polygon + ')' }}>
-            <button
-              className="envelope"
-              type="button"
-              aria-label={letter.title + (isUnlocked(letter, now) ? ', disponible' : ', disponible el ' + letter.displayDate)}
-              onClick={event => openLetter(letter, event)}
-            />
-          </div>
-        ))}
+        {details.map(item => renderZone(item))}
+        {letters.map(item => renderZone(item, true))}
       </div>
       <dialog ref={dialog} className={'letter-dialog ' + (selected?.color || '')} onClose={onClose}
         onClick={event => { if (event.target === dialog.current) closeLetter(); }}
