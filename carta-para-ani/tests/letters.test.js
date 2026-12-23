@@ -21,3 +21,18 @@ test('Las cartas se habilitan progresivamente', () => {
   assert.equal(count('2026-12-31T06:00:00Z'), 2);
   assert.equal(count('2027-01-18T06:00:00Z'), 3);
 });
+
+import { countdown } from '../src/letters.js';
+
+test('Cuenta regresiva y cambio de año, sin anticipar el último segundo', () => {
+  const midnight = Date.parse('2026-12-23T00:00:00-06:00');
+  assert.deepEqual(countdown(letters[0], midnight), [8,0,0,0]);
+  assert.deepEqual(countdown(letters[2], midnight), [26,0,0,0]);
+  for (const letter of letters) {
+    const end = Date.parse(letter.releaseAt);
+    assert.deepEqual(countdown(letter, end - 86399000), [0,23,59,59]);
+    assert.deepEqual(countdown(letter, end - 1), [0,0,0,1]);
+    assert.deepEqual(countdown(letter, end), [0,0,0,0]);
+    assert.deepEqual(countdown(letter, end + 1000), [0,0,0,0]);
+  }
+});

@@ -1,7 +1,7 @@
 import christmasPreview from './navidad.html?raw';
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { letters, isUnlocked as isDateUnlocked } from './letters.js';
+import { letters, countdown, isUnlocked as isDateUnlocked } from './letters.js';
 import { details, seals, TOUCH_DURATION } from './scene.js';
 import './styles.css';
 
@@ -11,7 +11,7 @@ const CHRISTMAS_COVER = import.meta.env.BASE_URL + 'assets/portada_navidad_aprob
 // Only the Vercel preview for design-ani receives this build-time flag.
 // Production continues to use the real release dates.
 const DESIGN_PREVIEW = import.meta.env.VITE_ANI_DESIGN_PREVIEW === 'true';
-const isUnlocked = (letter, now) => DESIGN_PREVIEW || isDateUnlocked(letter, now);
+const isUnlocked = (letter, now) => (DESIGN_PREVIEW && letter.id === 'navidad') || isDateUnlocked(letter, now);
 
 function App() {
   const [selected, setSelected] = useState(null);
@@ -121,14 +121,25 @@ function App() {
             {DESIGN_PREVIEW ? (
               <iframe ref={viewer} title="Navidad" srcDoc={christmasPreview} style={{display:'block', width:'100%', height:'100%', border:0, position:'absolute', inset:0}} />
             ) : <>
-            <img src={CHRISTMAS_COVER} alt="Feliz Navidad, te desea Emma. Carta con corona de flores dibujadas a lápiz." width="887" height="1774" draggable="false" />
+            <img src={CHRISTMAS_COVER} alt="Feliz Navidad. De: Emma. Carta con corona de flores dibujadas a lápiz." width="887" height="1774" draggable="false" />
             <button type="button" className="christmas-back" aria-label="Volver a las tres cartas" onClick={closeLetter} autoFocus>‹</button>
             </>}
           </section>
         ) : selected && (
           <section className="letter-status">
             <h1 id="letter-title">{selected.title}</h1>
-            <p>{isUnlocked(selected, now) ? 'La carta aún está en preparación.' : 'Se abre el ' + selected.displayDate + '.'}</p>
+            {isUnlocked(selected, now) ? <p>La carta aún está en preparación.</p> : <>
+              <p>Se abre el {selected.displayDate}</p>
+              {selected.id !== 'navidad' && (
+                <div className="countdown" role="timer" aria-label="Tiempo para abrir la carta">
+                  {countdown(selected, now).map((value,i) => (
+                    <span key={i}>{String(value).padStart(2,'0')}
+                      <small>{(value === 1 ? ['día','hora','minuto','segundo'] : ['días','horas','minutos','segundos'])[i]}</small>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </>}
             <button type="button" className="return-button" onClick={closeLetter} autoFocus>Volver</button>
           </section>
         )}
@@ -138,3 +149,4 @@ function App() {
 }
 
 createRoot(document.getElementById('root')).render(<App />);
+

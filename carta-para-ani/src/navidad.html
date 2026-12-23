@@ -18,13 +18,13 @@ button{font:inherit;border:0;background:transparent;padding:0;color:inherit;curs
 #front{align-content:center;padding-top:92%;color:#795839;font:4.9cqw Georgia}
 #verse{transform:rotateY(180deg);place-content:center;background-position:left top;background-size:330%;font:6.6cqw/1.4 Verso,Georgia;color:#473f36;white-space:pre-line}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@font-face{font-family:Grafito;src:url(assets/grafito.ttf);font-weight:400 700}
+@font-face{font-family:Grafito;src:url(assets/grafito.ttf);font-weight:300}
 main{container-type:inline-size}
-.writing{position:absolute;left:14%;top:50%;width:73%;transform:translateY(-50%) rotate(-4.6deg);font:515 6.15cqw/1.31 Grafito,cursive;color:#383639;mix-blend-mode:multiply;opacity:.92;white-space:pre-line;text-wrap:pretty;overflow-wrap:break-word;-webkit-text-size-adjust:none}
+.writing{position:absolute;left:13.5%;top:50.5%;width:74%;transform:translateY(-50%) rotate(-4.6deg);font:300 4.28cqw/1.34 Grafito,cursive;color:#39373a;mix-blend-mode:multiply;opacity:.91;-webkit-text-stroke:.012em currentColor;white-space:pre-line;text-wrap:pretty;overflow-wrap:break-word;-webkit-text-size-adjust:none}
 .writing p{margin:0}
 .writing p+p{margin-top:.88em}
-.writing.first{top:53%}
-.writing.first p:first-child{font-size:1.02em;font-weight:590;text-align:center}
+.writing.first{top:52.5%}
+.writing.first p:first-child{font-size:1.04em;text-align:center;padding-left:12%}
 .writing.end p:last-child{text-align:right;padding-right:9%}
 </style>
 <main><div id="base"></div><div id="zones"></div><button id="back" aria-label="Volver">‹</button>
@@ -49,45 +49,35 @@ const pages=[
  [
   "Feliz Navidad Danielita 🎄⭐️",
   "Te deseo un momento súper especial con tu familia y amigos. Oro mucho por todos ustedes y créeme que siempre te tengo presente. ",
-  "Te mando un abrazote especial, no sabes lo que me muero por dártelo!"
- ],
- [
+  "Te mando un abrazote especial, no sabes lo que me muero por dártelo!",
   "Eres un regalo hermoso. Dios se la rifó al crearte con tanto detalle. Definitivamente sabía que todos nosotros necesitábamos muchas risas y brillitos, y te mandó a ti a darnos hasta para compartir. Cuán perfecto es Él! "
  ],
  [
-  "No tengo mejor forma que mostrarte mi amor que seguir orando por ti, que Dios conceda los deseos de tu corazón, y te sigas deleitando en su gracia todos los días de tu vida. Me gozo del privilegio de poder haberte tenido tan cerquita estos últimos meses que puedo tenerte presente en mis oraciones, oro por tu corazoncito más seguido de lo que crees."
- ],
- [
+  "No tengo mejor forma que mostrarte mi amor que seguir orando por ti, que Dios conceda los deseos de tu corazón, y te sigas deleitando en su gracia todos los días de tu vida. Me gozo del privilegio de poder haberte tenido tan cerquita estos últimos meses que puedo tenerte presente en mis oraciones, oro por tu corazoncito más seguido de lo que crees.",
   "Estoy muy orgulloso de todo lo que haces! Por todos los esfuerzos que has hecho para llevar tu familia a los pies de Cristo. Te apoyo y te seguiré apoyando en todas las decisiones que tomes; porque admiro los pasos que estás dando: firmes y valientes. Sigue así! Valdrá la pena! "
  ],
  [
-  "… Te pensé mucho el otro día en tu posada de los Gómez (la verdad que diario) (pero específicamente esta ocasión al ser especial), de verdad espero que haya sido muy especial y el inicio de una tradición familiar muy linda. "
- ],
- [
+  "… Te pensé mucho el otro día en tu posada de los Gómez (la verdad que diario) (pero específicamente esta ocasión al ser especial), de verdad espero que haya sido muy especial y el inicio de una tradición familiar muy linda. ",
   "También espero que hayas pasado súper lindo en tus posadas con amigos y con primas. Yo cierro mis ojos y te imagino con esa sonrisa hermosa que traes, muy feliz y radiante, con ese camanance que te da el toque perfecto, y te imagino viéndote tan tan tan linda. Eres muy demasiado bonita Danielita 🥹✨ "
  ],
  [
-  "Que esta noche buena nos sea un lindo recordatorio de todo lo que Jesús hizo por nosotros al venir a este mundo. También le mando un abrazo cálido y fuerte a tus padres, a tu hermano y a tus primos y tíos! Y, ojalá ganes muchos premios en los juegos que hagan!! "
- ],
- [
+  "Que esta noche buena nos sea un lindo recordatorio de todo lo que Jesús hizo por nosotros al venir a este mundo. También le mando un abrazo cálido y fuerte a tus padres, a tu hermano y a tus primos y tíos! Y, ojalá ganes muchos premios en los juegos que hagan!! ",
   "En fin, pásala hermoso está fría Navidad, abrígate bien, no te vayas a enfermar con estos fríos sí? Es más, disfruta de una buena peli y de un buen hot coco por mí.",
   "Cuídate siempre! \nTe quiere mucho, \nEmma. "
  ],
  [
-  "P.D: Ya me leí el librito que me regalaste. Muchas muchas gracias ❤️‍🩹. Es increíble como aún cada día sigo aprendiendo de ti. Gracias por ser mi mejor amiga y haberme enseñado, aún hoy enseñando, a ser un mejor hombre, un mejor hijo, un mejor hermano, y un mejor amigo. Gracias."
- ],
- [
+  "P.D: Ya me leí el librito que me regalaste. Muchas muchas gracias ❤️‍🩹. Es increíble como aún cada día sigo aprendiendo de ti. Gracias por ser mi mejor amiga y haberme enseñado, aún hoy enseñando, a ser un mejor hombre, un mejor hijo, un mejor hermano, y un mejor amigo. Gracias.",
   "Ahora, de tantos posibles regalos que pude darte, esta vez te comparto estos versículos que han llegado a mi corazoncito, espero te gusten. Con cariño para ti.",
   "Bai bai :)"
  ]
 ]
 const gift=pages.length+2, wallet=gift+1
-document.fonts.load('515 22px Grafito')
+document.fonts.load('300 18px Grafito')
 function writePage(base,n){
  base.replaceChildren()
  if(n<0||n>=pages.length)return
  const block=document.createElement('article')
- block.className='writing'+(n===0?' first':'')+([7,9].includes(n)?' end':'')
+ block.className='writing'+(n===0?' first':'')+([3,4].includes(n)?' end':'')
  for(const paragraph of pages[n]){
   const line=document.createElement('p')
   line.textContent=paragraph
@@ -96,10 +86,14 @@ function writePage(base,n){
  base.append(block)
  function fit(){
   if(!block.isConnected)return
-  const limit=base.clientHeight*(n === 0 ? .41 : .49)
-  if(block.offsetHeight>limit)block.style.fontSize=(6.15*Math.sqrt(limit/block.offsetHeight))+"cqw"
+  const limit=base.clientHeight*(n === 0 ? .44 : .498)
+  block.style.fontSize=''
+  for(let size=4.24;block.offsetHeight>limit&&size>=3.55;size-=.04){
+   block.style.fontSize=size+'cqw'
+  }
  }
  document.fonts.ready.then(fit)
+ window.onresize=fit
 }
 let generation=0
 function paint(base,index,size,position){

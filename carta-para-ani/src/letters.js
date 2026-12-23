@@ -30,3 +30,9 @@ export const letters = Object.freeze([
 export function isUnlocked(letter, now = Date.now()) {
   return Number(now) >= Date.parse(letter.releaseAt);
 }
+
+export function countdown(letter, now = Date.now()) {
+  const seconds = Math.max(0, Math.ceil((Date.parse(letter.releaseAt) - Number(now)) / 1000));
+  return [Math.floor(seconds / 86400), Math.floor(seconds / 3600) % 24,
+    Math.floor(seconds / 60) % 60, seconds % 60];
+}
