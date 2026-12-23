@@ -39,4 +39,4 @@ Despliegue Vercel: proyecto `carta-para-ani`, directorio raíz `carta-para-ani`.
 
 `public/assets/Regalo-lateral.png` (511 × 1024), recorte original del panel lateral sobre fondo vino. Conservar sin regenerar. SHA-256 `f93bb851801955938f878f571d264c9891609de03b8ad0d79d26c3c3ada1f6a5`.
 
-Escena independiente de las tres hojas aprobadas. La integración del regalo y la billetera queda pendiente de la selección del diseño de billetera.
+Escena independiente de las tres hojas aprobadas. Billetera vertical aprobada: `public/assets/Billetera-vertical.png` (508 × 1024). Conservar el recorte original de cinco bolsillos. Pendientes de integración y diseño de las tarjetas ampliadas.
