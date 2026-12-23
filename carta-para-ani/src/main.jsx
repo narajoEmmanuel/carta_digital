@@ -1,6 +1,6 @@
 import { monitorReleases } from './updates.js';
 import christmasLetter from './navidad.html?raw';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { letters, countdown, isUnlocked } from './letters.js';
 import { details, seals, TOUCH_DURATION } from './scene.js';
@@ -42,7 +42,7 @@ function App() {
     };
   }, [selected]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (selected && !dialog.current.open) dialog.current.showModal();
   }, [selected]);
 
@@ -52,7 +52,7 @@ function App() {
       origin.current = event.currentTarget;
       setTapped(null);
       setNow(Date.now());
-      setSelected(item);
+      setSelected({...item, opening:++tapSequence.current});
       return;
     }
     // Native haptic feedback is optional; iPhone web browsers may not support it.
@@ -65,7 +65,11 @@ function App() {
     }, reducedMotion ? 0 : TOUCH_DURATION);
   }
 
-  function closeLetter() { dialog.current.close(); }
+  function closeLetter() {
+    dialog.current?.close();
+    setSelected(null);
+    origin.current?.focus({ preventScroll: true });
+  }
 
   const viewer = useRef(null);
   useEffect(() => {
@@ -76,7 +80,9 @@ function App() {
     return () => window.removeEventListener('message', onMessage);
   }, []);
 
-  function onClose() {
+  function onClose(event) {
+    // Native close events may arrive after another envelope has opened.
+    if (event.currentTarget !== dialog.current || event.currentTarget.open) return;
     setSelected(null);
     origin.current?.focus({ preventScroll: true });
   }
@@ -143,7 +149,7 @@ function App() {
           {letters.map(item => renderZone(item, true))}
         </div>
       </div>
-      <dialog ref={dialog} className={'letter-dialog ' + (selected?.color || '') + (showChristmasCover ? ' letter-dialog--photo' : '')} onClose={onClose}
+      <dialog key={selected?.opening ?? 0} ref={dialog} className={'letter-dialog ' + (selected?.color || '') + (showChristmasCover ? ' letter-dialog--photo' : '')} onClose={onClose}
         onClick={event => { if (!showChristmasCover && event.target === dialog.current) closeLetter(); }}
         aria-labelledby="letter-title">
         {showChristmasCover ? (
