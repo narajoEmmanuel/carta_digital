@@ -150,9 +150,10 @@ function next(){if(!pending&&page<wallet){page++;render()}}
 function openCard(i){
  active=i
  $('front').style.backgroundImage=art(5+i)
- $('front').textContent=i===0?'Ezequiel 34:15':''
- $('verse').style.backgroundImage=art(10)
- $('verse').textContent=i===0?'Yo mismo cuidaré\nde mis ovejas\ny les daré un lugar\npara que se recuesten\nen paz':''
+ $('front').textContent=i===0?'Ezequiel 34:12, 15-16':''
+ $('verse').style.backgroundImage=i===0?'url("assets/ezequiel.webp")':art(10)
+ $('verse').style.backgroundSize=i===0?'100% 100%':''
+ $('card').ariaDescription=i===0?"Como un pastor que cuida de sus ovejas cuando están dispersas, así cuidaré de ti y te rescataré de todos aquellos lugares donde, en un día oscuro, te extraviaste.\n\nYo mismo cuidaré de ti y te daré un lugar donde puedas descansar en paz.\n\nTe buscaré y te traeré sana y salva de regreso a casa. Vendaré tus heridas y te devolveré las fuerzas.":''
  $('card').className='';$('card').ariaLabel=titles[i]+', voltear tarjeta'
  root.className='read';$('zones').inert=true;$('back').hidden=true;$('card').focus()
 }
