@@ -25,7 +25,7 @@ Despliegue Vercel: proyecto `carta-para-ani`, directorio raíz `carta-para-ani`.
 
 ## Estado de aprobación de la pantalla principal
 - Portada: aprobada, sin cambios.
-- Vibración visual al tocar objetos y sobres: aprobada; vibración física cuando el navegador la admite.
+- Solo los objetos decorativos vibran al tocarlos. Los sobres se abren sin vibración visual ni física.
 - Señal para indicar que los sobres son interactivos: aprobada; opción 2, pequeño latido de los sellos originales (escala máxima 1,065, secuencial, sin halos). Conservar el comportamiento y la composición de la portada.
 - Símbolos y contenido de interiores: pendientes de aprobación.
 - Modo diseño: la rama `design-ani` recibe una variable de Vercel únicamente de preview que desbloquea las cartas para revisar los interiores; producción respeta las fechas.

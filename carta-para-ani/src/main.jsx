@@ -39,18 +39,20 @@ function App() {
 
   function touch(item, event, open = false) {
     clearTimeout(animationTimer.current);
+    if (open) {
+      origin.current = event.currentTarget;
+      setTapped(null);
+      setNow(Date.now());
+      setSelected(item);
+      return;
+    }
     // Native haptic feedback is optional; iPhone web browsers may not support it.
     try { navigator.vibrate?.(22); } catch { /* visual feedback remains available */ }
     const sequence = ++tapSequence.current;
     setTapped({ id: item.id, sequence });
-    if (open) origin.current = event.currentTarget;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     animationTimer.current = setTimeout(() => {
       setTapped(null);
-      if (open) {
-        setNow(Date.now());
-        setSelected(item);
-      }
     }, reducedMotion ? 0 : TOUCH_DURATION);
   }
 
